@@ -6,12 +6,21 @@ The agreed look of eXamina. The real Flask templates must match these pages; whe
 |---|---|
 | Landing | `index.html` |
 | Sign in + two-step verification | `login.html` |
+| Student sign-up (no role field) | `signup.html` |
 | Student dashboard | `student.html` |
 | Exam room (focus mode) | `exam.html` |
 | Instructor overview | `instructor.html` |
 | Admin · Security Evidence Center | `admin.html` |
 
 Shared design system: `assets/examina.css` (tokens + components) and `assets/examina.js` (icons, timers, interactions).
+
+## Motion
+
+Entrance (slow zoom on the campus photo, letter-by-letter title, dropping ribbon), scroll reveals with stagger, cursor spotlight and glowing edges on cards, 3D tilt on showcase cards, magnetic and shining buttons, count-up numbers, ticking countdown digits, a live security ticker. The exam room stays calm on purpose, and everything turns off for users who prefer reduced motion.
+
+## Roles
+
+One sign-in for everyone; the server decides the role. Students self-register (no role field), instructors are invited by an admin, admins exist only on the server.
 
 ## Open it
 

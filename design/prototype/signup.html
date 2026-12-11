@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your account · eXamina</title>
+<link rel="stylesheet" href="assets/examina.css">
+</head>
+<body>
+<main class="auth">
+  <section class="auth-photo">
+    <div class="ribbon" aria-hidden="true"></div>
+    <a class="brand" href="index.html">
+      <span class="crest"><img src="../../assets/brand/rst-university-logo.jpg" alt="RST"></span>
+      <span class="divider"></span>
+      <span class="wordmark" data-wordmark>eXamina</span>
+    </a>
+    <div class="role-doors">
+      <span class="eyebrow">One door, three roles</span>
+      <h2 class="display" style="font-size:30px; margin:12px 0 18px;">You don't pick your role.<br>The university does.</h2>
+      <div class="door">
+        <span class="door-num">01</span>
+        <div><b>Students</b><p>Sign up here with your university ID and @rst.edu.eg email. Your account is matched against the enrolment list.</p></div>
+        <span class="chip blue">Self sign-up</span>
+      </div>
+      <div class="door">
+        <span class="door-num">02</span>
+        <div><b>Instructors</b><p>Invited by the faculty admin. The invite link sets a password and turns on two-step verification.</p></div>
+        <span class="chip">By invitation</span>
+      </div>
+      <div class="door">
+        <span class="door-num">03</span>
+        <div><b>Administrators</b><p>Created on the server by IT. There is no screen anywhere to make yourself an admin.</p></div>
+        <span class="chip red">Server only</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <span class="chip blue"><svg class="ico" style="width:14px;height:14px"><use href="#i-cap"/></svg> Student account</span>
+      <h1>Create your account</h1>
+      <p class="muted">Already registered? <a href="login.html">Sign in</a></p>
+
+      <form style="margin-top:26px;" action="student.html" method="get" novalidate>
+        <div class="grid g-2" style="gap:14px;">
+          <div class="field"><label for="sid">University ID</label><input class="input" id="sid" inputmode="numeric" placeholder="20230145" maxlength="8" pattern="[0-9]{8}"></div>
+          <div class="field"><label for="name">Full name</label><input class="input" id="name" placeholder="Sara Ahmed" maxlength="60"></div>
+        </div>
+        <div class="field"><label for="email">University email</label><input class="input" id="email" type="email" placeholder="name@rst.edu.eg" maxlength="80"></div>
+        <div class="field">
+          <label for="newpw">Password <span class="faint" data-strength-label>12+ characters</span></label>
+          <input class="input" id="newpw" type="password" autocomplete="new-password" placeholder="At least 12 characters" maxlength="128" data-strength>
+          <div class="strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <label class="check"><input type="checkbox"> I agree to the exam integrity rules</label>
+        <button class="btn btn-primary btn-block" type="submit" style="height:50px; margin-top:14px;">Create student account <svg class="ico"><use href="#i-arrow"/></svg></button>
+      </form>
+
+      <div class="secure-note">
+        <svg class="ico" style="width:16px;height:16px;margin-top:2px"><use href="#i-shield"/></svg>
+        <span>There is no "role" field on purpose. Roles are assigned on the server, so nobody can register as an instructor or admin.</span>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/examina.js"></script>
+</body>
+</html>

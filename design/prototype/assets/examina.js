@@ -56,12 +56,17 @@
     var left = parseInt(el.getAttribute('data-countdown'), 10);
     var d = el.querySelector('[data-d]'), h = el.querySelector('[data-h]'), m = el.querySelector('[data-m]'), s = el.querySelector('[data-s]');
     function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function set(node, val) {
+      if (!node || node.textContent === val) return;
+      node.textContent = val;
+      node.classList.remove('tick'); void node.offsetWidth; node.classList.add('tick');
+    }
     function tick() {
       if (left < 0) left = 0;
-      if (d) d.textContent = pad(Math.floor(left / 86400));
-      if (h) h.textContent = pad(Math.floor(left % 86400 / 3600));
-      if (m) m.textContent = pad(Math.floor(left % 3600 / 60));
-      if (s) s.textContent = pad(left % 60);
+      set(d, pad(Math.floor(left / 86400)));
+      set(h, pad(Math.floor(left % 86400 / 3600)));
+      set(m, pad(Math.floor(left % 3600 / 60)));
+      set(s, pad(left % 60));
       left -= 1;
     }
     tick(); setInterval(tick, 1000);
@@ -132,6 +137,107 @@
           }
         }, i * 450 + 420);
       });
+    });
+  }
+
+  /* =================== Motion =================== */
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var calm = !!document.querySelector('.exam-room');   /* exam room: no decorative motion */
+  var finePointer = window.matchMedia('(pointer: fine)').matches;
+
+  /* Giant hero word: one span per letter, staggered entrance */
+  document.querySelectorAll('.hero .giant').forEach(function (el) {
+    var text = el.textContent; el.textContent = '';
+    text.split('').forEach(function (c, i) {
+      var sp = document.createElement('span'); sp.className = 'ch'; sp.style.setProperty('--i', i); sp.textContent = c; el.appendChild(sp);
+    });
+  });
+
+  /* Count-up numbers: animate the number found at the start of the text */
+  function countUp(el) {
+    if (el.dataset.counted) return; el.dataset.counted = '1';
+    var raw = el.textContent.trim();
+    var m = raw.match(/^([−\-]?)(\d+(?:\.\d+)?)(.*)$/);
+    if (!m || reduce) return;
+    var sign = m[1], target = parseFloat(m[2]), rest = m[3], dec = (m[2].split('.')[1] || '').length;
+    var t0 = null, dur = 1400;
+    function frame(t) {
+      if (!t0) t0 = t;
+      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = sign + (target * e).toFixed(dec) + rest;
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* Scroll reveal with stagger among siblings */
+  if (!calm) {
+    var targets = document.querySelectorAll('.section-head, .step, .feature-strip > .card, .role-card, .stats-band .stat, .cta, .photo-panel, .banner, .lecture-tiles, .grid > *, .split > *');
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('in');
+        en.target.querySelectorAll('.stats-band b, .metric b, .mini-stat b, .stat b').forEach(countUp);
+        if (en.target.matches('.stat')) en.target.querySelectorAll('b').forEach(countUp);
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }) : null;
+    targets.forEach(function (el) {
+      if (el.closest('.hero')) return;
+      var sibs = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+      el.style.setProperty('--d', Math.min(sibs, 6) * 0.09 + 's');
+      el.classList.add('reveal');
+      if (io) io.observe(el); else el.classList.add('in');
+    });
+    /* banners are above the fold: count their stats right away */
+    setTimeout(function () { document.querySelectorAll('.banner .mini-stat b').forEach(countUp); }, 300);
+  }
+
+  if (!reduce && finePointer) {
+    /* Cursor spotlight + glowing edge on every card */
+    document.addEventListener('pointermove', function (e) {
+      var card = e.target.closest && e.target.closest('.card');
+      if (!card) return;
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+
+    /* 3D tilt on showcase cards */
+    if (!calm) document.querySelectorAll('.role-card, .exam-card, .feature-strip > .card').forEach(function (el) {
+      el.classList.add('tilt');
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        el.style.setProperty('--ry', (x * 7).toFixed(2) + 'deg');
+        el.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
+      });
+      el.addEventListener('pointerleave', function () { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+    });
+
+    /* Magnetic call-to-action buttons */
+    document.querySelectorAll('.hero .btn, .cta .btn, [data-run-suite]').forEach(function (b) {
+      b.classList.add('magnetic');
+      b.addEventListener('pointermove', function (e) {
+        var r = b.getBoundingClientRect();
+        b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * .18).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * .28).toFixed(1) + 'px)';
+      });
+      b.addEventListener('pointerleave', function () { b.style.transform = ''; });
+    });
+  }
+
+  /* Password strength meter (sign-up) */
+  var pw = document.querySelector('[data-strength]');
+  if (pw) {
+    var meter = pw.parentElement.querySelector('.strength'), label = document.querySelector('[data-strength-label]');
+    pw.addEventListener('input', function () {
+      var v = pw.value, lvl = 0;
+      if (v.length >= 8) lvl++;
+      if (v.length >= 12) lvl++;
+      if (/[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v)) lvl++;
+      if (/[^A-Za-z0-9]/.test(v) && v.length >= 14) lvl++;
+      meter.setAttribute('data-level', v ? Math.max(1, lvl) : 0);
+      if (label) label.textContent = ['12+ characters', 'Too weak', 'Getting there', 'Strong', 'Excellent'][v ? Math.max(1, lvl) : 0];
     });
   }
 })();
