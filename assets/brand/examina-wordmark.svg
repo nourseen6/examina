@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 64" width="320" height="128" role="img" aria-label="eXamina">
+  <title>eXamina</title>
+  <text x="4" y="46" font-size="34" font-weight="600" textLength="18" lengthAdjust="spacingAndGlyphs" fill="#0B1F3A" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">e</text>
+  <line x1="28" y1="21" x2="47" y2="46" stroke="#0B1F3A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M27 36 L34 45 L49 19" fill="none" stroke="#1E56C8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="54" y="46" font-size="34" font-weight="600" textLength="94" lengthAdjust="spacingAndGlyphs" fill="#0B1F3A" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">amina</text>
+</svg>

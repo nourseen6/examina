@@ -1,9 +1,9 @@
-﻿# Nazaha (Ù†Ø²Ø§Ù‡Ø©) â€” Secure Online Examination Platform
+# eXamina — Secure Online Examination Platform
 
-*Nazaha* is Arabic for **integrity**: integrity of exams, and the "I" in the CIA triad.
+*Examina* is Latin for "examine". In the logo, the **X** is a check mark and a cross at once: right and wrong, graded fairly.
 Tagline: **Exams you can trust.**
 
-CSS404 Secure Programming Â· course project proposal
+CSS404 Secure Programming · course project proposal
 Suggested project #10 from the assignment list ("Secure Online Examination System"), so **no instructor approval is needed** for the topic.
 
 ---
@@ -23,7 +23,7 @@ The domain isn't what makes it innovative. What does: **every security control s
 
 ## 2. What the app does (simple, on purpose)
 
-**Roles:** Student Â· Instructor Â· Admin
+**Roles:** Student · Instructor · Admin
 
 - **Instructor:** create, edit and delete exams and questions (MCQ + one essay/file-answer question), schedule start/end times, grade essays, publish results, search students and submissions.
 - **Student:** see upcoming exams, take an exam inside its time window, upload an answer file (PDF/PNG/JPG), get a **submission receipt**, see published grades, download their graded file.
@@ -33,7 +33,7 @@ The UI stays plain on purpose. The doctor wrote that the goal is security, not "
 
 ---
 
-## 3. The STRIDE story â€” one feature per threat
+## 3. The STRIDE story — one feature per threat
 
 | STRIDE | Real exam threat | Our control (and its lecture) |
 |---|---|---|
@@ -60,7 +60,7 @@ An admin-only page in the app and the thing that makes our demo different:
    - MTTR from GitHub Issue open/close dates
    - Defect density per KLOC
    - Attack-surface reduction % (public endpoints before vs after)
-   - Likelihood Ã— Impact risk scores for the STRIDE table
+   - Likelihood × Impact risk scores for the STRIDE table
 3. **v0 vs final.** We tag a naive, insecure v0 in git, scan both with the same tools, and show the drop: "continuous security improvement" as a graph, not a sentence.
 4. **Ledger and receipt verification:** buttons that check the grade hash chain and verify any submission receipt.
 
@@ -70,11 +70,11 @@ The test results also **generate the Security Testing Report tables and evidence
 
 ## 5. Coverage of every lecture (rubric check)
 
-| Lecture | Where it lives in Nazaha |
+| Lecture | Where it lives in eXamina |
 |---|---|
-| **L3** Input validation | Allow-list schemas for every input (usernames, exam titles, scores 0â€“100, time windows, search), client + server validation, generic error pages, input-source table (Milestone #3) |
-| **L4** Memory safety | In the app: byte-length caps, score/points **integer range checks** (total marks can't overflow or go negative), pagination bounds, **image dimension + byte caps on uploaded scans** (his own slide example). Plus a **C supplementary exercise themed on our app**: a vulnerable vs fixed C "answer-file header parser" and "score aggregator" (`strcpy`â†’`snprintf`, checked multiplication, use-after-free fix, over-read check) built with ASan and `-fstack-protector-strong` |
-| **L5** SDLC & testing | Security requirements + abuse cases, DFD with trust boundaries, STRIDE table (section 3), GitHub Actions pipeline: Bandit + Semgrep (SAST), pip-audit (SCA), OWASP ZAP baseline (DAST), gitleaks, pytest security suite with gates. Issues track Discoverâ†’Analyzeâ†’Remediateâ†’Verifyâ†’Monitor. Metrics (section 4) |
+| **L3** Input validation | Allow-list schemas for every input (usernames, exam titles, scores 0–100, time windows, search), client + server validation, generic error pages, input-source table (Milestone #3) |
+| **L4** Memory safety | In the app: byte-length caps, score/points **integer range checks** (total marks can't overflow or go negative), pagination bounds, **image dimension + byte caps on uploaded scans** (his own slide example). Plus a **C supplementary exercise themed on our app**: a vulnerable vs fixed C "answer-file header parser" and "score aggregator" (`strcpy`→`snprintf`, checked multiplication, use-after-free fix, over-read check) built with ASan and `-fstack-protector-strong` |
+| **L5** SDLC & testing | Security requirements + abuse cases, DFD with trust boundaries, STRIDE table (section 3), GitHub Actions pipeline: Bandit + Semgrep (SAST), pip-audit (SCA), OWASP ZAP baseline (DAST), gitleaks, pytest security suite with gates. Issues track Discover→Analyze→Remediate→Verify→Monitor. Metrics (section 4) |
 | **L6** Auth & crypto | bcrypt, password policy + common-password check, TOTP MFA, RBAC, session regeneration + idle/absolute timeout + logout invalidation, login rate limit + lockout, AES-GCM encryption, signatures + HMAC, keys outside code + rotation, local HTTPS, `Secure; HttpOnly; SameSite=Strict` cookies |
 | **L7** Files & OS | Answer-file upload: extension allow-list + magic bytes + size cap, UUID names, storage outside the web root, download only through an authorized route, `realpath` path-traversal checks, owner-only access, `mkstemp` temp files, Docker non-root user, non-executable upload volume, 0600 file permissions |
 | **L8** Web security | Parameterized queries only (no string-built SQL), Jinja2 autoescape + context-aware encoding, strict CSP with nonces, CSRF tokens on every POST, HSTS / X-Frame-Options / nosniff, API auth + object-level authz + schema validation + rate limits, mass-assignment protection |
@@ -86,7 +86,7 @@ All 13 minimum requirements are covered: UI, frontend+backend, PostgreSQL, regis
 
 ## 6. Stack
 
-Python 3.12 Â· Flask Â· PostgreSQL (Docker, least-privilege DB user) Â· Jinja2 Â· Flask-Login Â· Flask-WTF Â· Flask-Limiter Â· Flask-Talisman Â· bcrypt Â· pyotp Â· cryptography Â· pytest Â· GitHub Actions Â· C (gcc + ASan) for the L4 exercise.
+Python 3.12 · Flask · PostgreSQL (Docker, least-privilege DB user) · Jinja2 · Flask-Login · Flask-WTF · Flask-Limiter · Flask-Talisman · bcrypt · pyotp · cryptography · pytest · GitHub Actions · C (gcc + ASan) for the L4 exercise.
 
 ---
 
@@ -99,7 +99,7 @@ Python 3.12 Â· Flask Â· PostgreSQL (Docker, least-privilege DB user) Â· Ji
 | C | L7 + L9 | Uploads/downloads, file integrity, Docker hardening, resource limits, receipts |
 | D | L5 + L4 | Threat model, CI pipeline, test suite, Evidence Center, metrics, C exercise, testing report |
 
-The grade ledger is shared by B (crypto) and C (integrity). Each member writes â‰¥3 test cases for their own lectures and defends them individually.
+The grade ledger is shared by B (crypto) and C (integrity). Each member writes ≥3 test cases for their own lectures and defends them individually.
 
 ---
 
@@ -135,7 +135,7 @@ Integrity events are **evidence for the instructor, not automatic punishment**. 
 
 - **Look:** calm, academic, professional, nothing like a default template. Royal blue taken from the RST logo as the primary color, warm off-white "paper" background, deep ink text, one amber accent reserved for timers and warnings.
 - **Type:** a serif for headings (academic feel) + a clean sans for UI text + monospace for receipts and hashes.
-- **Brand:** the Nazaha wordmark + the RST university logo on the login page and header, with the footer line "A student project at Alryada University for Science and Technology (RST)". We never present it as the university's official system.
+- **Brand:** the eXamina wordmark + the RST university logo on the login page and header, with the footer line "A student project at Alryada University for Science and Technology (RST)". We never present it as the university's official system.
 - **Ease of use:** one clear primary action per page; the exam screen is distraction-free (big timer, question navigator, autosave indicator); every error explains what to do next; works on laptop and phone; keyboard accessible.
 - **Screens:** Login (+ MFA), student dashboard, exam lobby, exam room, submission receipt, results; instructor dashboard, exam builder, grading, integrity report; admin users and roles, security event log, Security Evidence Center.
 
@@ -143,5 +143,5 @@ Integrity events are **evidence for the instructor, not automatic punishment**. 
 
 ## 11. Repo
 
-`nourseen6/nazaha`, **private** until grading is finished. Academic integrity: other groups must not be able to copy it. Make it public later if the faculty wants to use it.
+`nourseen6/examina`, **private** until grading is finished. Academic integrity: other groups must not be able to copy it. Make it public later if the faculty wants to use it.
 
