@@ -1,0 +1,137 @@
+/* eXamina prototype behaviour. No inline scripts anywhere, so the real app
+   can ship a strict Content-Security-Policy (script-src 'self'). */
+(function () {
+  'use strict';
+
+  /* ---------- Icon sprite (stroke icons, 24px grid) ---------- */
+  var ICONS = {
+    lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    check: '<path d="M5 12l5 5 9-10"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    flag: '<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    eye: '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+    alert: '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+    fingerprint: '<path d="M12 11v4a7 7 0 0 1-1.5 4.3"/><path d="M8 8.5A5 5 0 0 1 17 11v2c0 2-.4 3.9-1.2 5.6"/><path d="M5 12a7 7 0 0 1 12.7-4"/><path d="M8.5 21A9.6 9.6 0 0 0 9 18v-6a3 3 0 0 1 6 0v1"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    play: '<path d="M6 4l14 8-14 8V4z"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    cap: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+    key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M14 9l2 2"/>',
+    pin: '<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+    filter: '<path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3z"/>',
+    server: '<rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01"/>',
+    bug: '<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4M10 4l1 2M14 4l-1 2"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+    sparkle:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>'
+  };
+  var sprite = '<svg xmlns="http://www.w3.org/2000/svg" style="display:none">';
+  Object.keys(ICONS).forEach(function (k) { sprite += '<symbol id="i-' + k + '" viewBox="0 0 24 24">' + ICONS[k] + '</symbol>'; });
+  sprite += '</svg>';
+  document.body.insertAdjacentHTML('afterbegin', sprite);
+
+  /* The X of the wordmark: a cross stroke + a check stroke. */
+  document.querySelectorAll('[data-wordmark]').forEach(function (el) {
+    el.innerHTML = 'e<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path class="x-cross" d="M4.5 3.5L19.5 21"/><path class="x-check" d="M3.5 13.5l5 6.5L20.5 3"/></svg>amina';
+    el.setAttribute('aria-label', 'eXamina');
+  });
+
+  /* ---------- Countdowns: data-countdown="seconds" ---------- */
+  document.querySelectorAll('[data-countdown]').forEach(function (el) {
+    var left = parseInt(el.getAttribute('data-countdown'), 10);
+    var d = el.querySelector('[data-d]'), h = el.querySelector('[data-h]'), m = el.querySelector('[data-m]'), s = el.querySelector('[data-s]');
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function tick() {
+      if (left < 0) left = 0;
+      if (d) d.textContent = pad(Math.floor(left / 86400));
+      if (h) h.textContent = pad(Math.floor(left % 86400 / 3600));
+      if (m) m.textContent = pad(Math.floor(left % 3600 / 60));
+      if (s) s.textContent = pad(left % 60);
+      left -= 1;
+    }
+    tick(); setInterval(tick, 1000);
+  });
+
+  /* Exam timer: data-timer="seconds" shows mm:ss */
+  document.querySelectorAll('[data-timer]').forEach(function (el) {
+    var left = parseInt(el.getAttribute('data-timer'), 10);
+    function tick() {
+      var mm = Math.floor(left / 60), ss = left % 60;
+      el.textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+      if (left > 0) left -= 1;
+    }
+    tick(); setInterval(tick, 1000);
+  });
+
+  /* ---------- Exam options ---------- */
+  document.querySelectorAll('.options').forEach(function (group) {
+    group.addEventListener('click', function (e) {
+      var opt = e.target.closest('.option');
+      if (!opt) return;
+      group.querySelectorAll('.option').forEach(function (o) { o.classList.remove('selected'); o.setAttribute('aria-checked', 'false'); });
+      opt.classList.add('selected'); opt.setAttribute('aria-checked', 'true');
+      var saved = document.querySelector('[data-saved]');
+      if (saved) { saved.textContent = 'Saving…'; setTimeout(function () { saved.textContent = 'Saved just now'; }, 600); }
+      var cur = document.querySelector('.qbtn.current');
+      if (cur) cur.classList.add('done');
+    });
+  });
+
+  /* ---------- OTP inputs auto-advance ---------- */
+  var otp = document.querySelectorAll('.otp input');
+  otp.forEach(function (inp, i) {
+    inp.addEventListener('input', function () {
+      inp.value = inp.value.replace(/\D/g, '').slice(0, 1);
+      if (inp.value && otp[i + 1]) otp[i + 1].focus();
+    });
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Backspace' && !inp.value && otp[i - 1]) otp[i - 1].focus();
+    });
+  });
+
+  /* ---------- Segmented controls ---------- */
+  document.querySelectorAll('.seg').forEach(function (seg) {
+    seg.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      seg.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+    });
+  });
+
+  /* ---------- Security Evidence Center: run suite ---------- */
+  var run = document.querySelector('[data-run-suite]');
+  if (run) {
+    run.addEventListener('click', function () {
+      var tiles = document.querySelectorAll('.lt');
+      var status = document.querySelector('[data-suite-status]');
+      run.disabled = true; run.textContent = 'Running…';
+      tiles.forEach(function (t) { t.classList.remove('pass'); t.querySelector('.res span').textContent = 'queued'; });
+      tiles.forEach(function (t, i) {
+        setTimeout(function () { t.classList.add('running'); t.querySelector('.res span').textContent = 'running'; }, i * 450);
+        setTimeout(function () {
+          t.classList.remove('running'); t.classList.add('pass');
+          t.querySelector('.res span').textContent = t.getAttribute('data-score') + ' passed';
+          if (i === tiles.length - 1) {
+            run.disabled = false; run.textContent = 'Run again';
+            if (status) status.textContent = '31 of 31 attacks blocked · just now';
+          }
+        }, i * 450 + 420);
+      });
+    });
+  }
+})();

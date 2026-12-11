@@ -102,7 +102,7 @@ Python 3.12 · Flask · PostgreSQL · Docker · pytest · GitHub Actions (Bandit
 ## Documentation
 
 - [Product requirements, draft v0.1 (PDF)](docs/03-product-requirements-draft.pdf)
-- [Design direction (draft)](docs/04-design-direction.md)
+- [UI prototype](design/prototype/) · [Design direction](docs/04-design-direction.md)
 - [Project proposal](docs/02-project-proposal.md)
 - [Course requirements analysis](docs/01-course-requirements-analysis.md)
 

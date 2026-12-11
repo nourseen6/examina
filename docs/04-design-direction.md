@@ -1,47 +1,52 @@
-# eXamina — Design Direction (draft)
+# eXamina — Design Direction (v1, agreed look)
 
-Inspiration: a university website concept on Pinterest (cinematic campus photography, classic serif titles, black sections, a blue ribbon accent, glass cards, news grid, calendar widget).
-Goal: eXamina should feel like a **prestigious university product**, not a student template, and stay fast and readable for long exams and dense admin pages.
+The live reference is the clickable prototype in [`design/prototype/`](../design/prototype/). This page explains the choices behind it.
 
-## What we take from the inspiration
+**Goal:** eXamina should feel like a prestigious university product, a "wow" first impression, while staying calm and readable during long exams and dense admin work.
 
-| Inspiration element | How eXamina uses it |
+## Inspiration (Pinterest)
+
+| Reference | What we took |
 |---|---|
-| Full-bleed campus photo with dark overlay | Landing, login and the student lobby header. **We take our own photos of the RST campus** (original, no copyright issues) |
-| Classic serif titles (Trajan-like) | Display font for page titles and the landing hero only |
-| Blue ribbon / bookmark with a notched end | **Our signature element:** the landing ribbon, the active item in the sidebar, the "Sealed" badge on exam papers and receipts |
-| Black and navy sections | App sidebar and the exam room ("focus mode") |
-| Translucent dark cards with icons | Feature cards on the landing page, stat cards in the lobby |
-| News grid + calendar widget | Student dashboard: upcoming exams calendar, announcements, recent results |
+| University site concept (campus photo, black sections, blue ribbon) | Full-bleed campus photography, the blue ribbon as our signature, black and navy surfaces |
+| "UNIVET" university theme | Huge outlined serif word behind the campus photo on the landing page |
+| "Study Companion" dashboard | Fully dark app, photo banner at the top of each dashboard, glass cards, a big timer |
+| "Pergamum University" | Classic serif display type on dark, cinematic night tones |
 
-## What we deliberately don't copy
+## Signature elements
 
-- **Photos behind data.** Tables, grading and admin pages use a clean light surface. Photo backgrounds behind dense content hurt readability.
-- **Tiny low-contrast text.** All body text meets WCAG AA contrast.
-- **External font and image CDNs.** Fonts and images are self-hosted, because our strict Content Security Policy blocks third-party sources. The design follows the security rules.
+- **Campus photography** (RST aerial view and the blue-glass facade) behind the landing hero, the sign-in page and each dashboard banner.
+- **Blue ribbon** with a notched end: landing hero, banners, the "sealed" exam card and the active item in the sidebar.
+- **Cinzel display type** for titles; Inter for everything you read; JetBrains Mono for hashes, receipts and timers.
+- **Glass cards** on deep navy, with hairline borders.
+- **The eXamina mark:** the X drawn as a cross stroke plus a blue check stroke.
 
 ## Tokens
 
 | Token | Value | Use |
 |---|---|---|
-| Ink | `#0A1628` | Sidebar, focus mode, headings on light |
-| Navy | `#0B1F3A` | Cards on dark, hero overlay |
-| RST Blue | `#1E56C8` | Ribbon, primary buttons, links, active states |
-| Sky | `#6EA1FF` | Accent on dark backgrounds |
-| Paper | `#F6F4EF` | App background (light pages) |
-| Surface | `#FFFFFF` | Cards and tables |
-| Amber | `#B7791F` | Timers and warnings only |
-| Success / Danger | `#1F7A4C` / `#B42318` | Status only |
+| Ink 950 | `#040A15` | Page background |
+| Ink 850 | `#0A1730` | Solid cards |
+| Glass | `rgba(14,31,63,.58)` + blur | Cards over photos and gradients |
+| Blue | `#2F6BFF` | Primary actions, focus, exam days |
+| RST blue | `#1E56C8` | The ribbon |
+| Sky | `#8DB4FF` | Accent text on dark |
+| Text | `#EEF2FA` / `#AAB7D0` / `#7787A6` | Primary / secondary / hint |
+| Amber | `#F3B23C` | Timers, warnings, integrity alerts only |
+| Green / Red | `#3CCB94` / `#F2665C` | Status only |
 
-**Type:** Cinzel or Cormorant Garamond (display titles) · Inter (UI and body) · JetBrains Mono (hashes, receipt codes).
-**Shape:** 12px card radius, 8px controls, pill buttons on the landing page only.
-**Motion:** subtle 150–200 ms fades; nothing moves inside the exam room.
+Radius 16px for cards and 10–12px for controls; pill buttons on public pages.
 
-## Screens
+## Rules
 
-**Public:** landing (hero, features, how it works, trust section) · login + 2FA · verify a receipt.
-**Student:** dashboard (next-exam ribbon card with countdown, calendar of exam days, announcements, recent results) · exam lobby · exam room (dark focus mode) · receipt · results.
-**Instructor:** dashboard (my exams, to-grade queue, calendar) · exam builder · question bank · grading workspace · integrity report.
-**Admin:** overview (users, active exams, security alerts) · users and roles · security event log · Security Evidence Center (test runs + metrics) · grade-ledger verification.
+- Photos sit behind headers only, never behind tables or questions.
+- The exam room has no photos, no motion and no distractions: just the question, a big timer and autosave status.
+- Contrast stays at WCAG AA or better for all body text.
+- No inline scripts and no third-party assets in the final app (CSP). Fonts and photos are self-hosted.
+- Demo data is always fictional.
 
-All admin and instructor pages share one layout: dark sidebar, page title + one primary action, filters row, then a table or cards.
+## Screens in the prototype
+
+Landing · Sign in + two-step verification · Student dashboard · Exam room · Instructor overview · Admin Security Evidence Center.
+
+Still to design in the same style during the build: exam lobby, receipt page, results, exam builder (full), grading workspace, integrity report, users and roles, ledger detail.

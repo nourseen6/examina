@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Evidence Center · eXamina</title>
+<link rel="stylesheet" href="assets/examina.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <span class="crest" style="width:34px;height:34px;"><img src="../../assets/brand/rst-university-logo.jpg" alt="RST"></span>
+      <span class="wordmark" data-wordmark>eXamina</span>
+    </a>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-dashboard"/></svg> Overview</a>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-users"/></svg> Users and roles</a>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-server"/></svg> Security log <span class="count">12</span></a>
+    <a class="side-link active" href="admin.html"><svg class="ico"><use href="#i-shield"/></svg> Evidence Center</a>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-link"/></svg> Grade ledger</a>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-key"/></svg> Keys and rotation</a>
+    <div class="side-label">System</div>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-settings"/></svg> Settings</a>
+    <div class="side-foot"><a class="side-link" href="login.html"><svg class="ico"><use href="#i-logout"/></svg> Sign out</a></div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <label class="search"><svg class="ico"><use href="#i-search"/></svg><input class="input" placeholder="Search users, events, receipts" aria-label="Search"><kbd>/</kbd></label>
+      <span class="spacer"></span>
+      <button class="icon-btn" aria-label="Notifications"><svg class="ico"><use href="#i-bell"/></svg><span class="pip"></span></button>
+      <div class="user"><span class="avatar">OK</span><span><b>Omar Khaled</b><span class="faint">Administrator · 2FA on</span></span></div>
+    </header>
+
+    <div class="content">
+      <section class="banner tech">
+        <div class="ribbon" aria-hidden="true"></div>
+        <div>
+          <span class="eyebrow">Security Evidence Center</span>
+          <h1>Proof, not promises.</h1>
+          <p>Run the attack suite against the live platform. Every blocked attack, finding and fix is recorded as evidence.</p>
+          <div style="display:flex; gap:12px; align-items:center; margin-top:20px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-square" data-run-suite><svg class="ico"><use href="#i-play"/></svg> Run attack suite</button>
+            <span class="faint" style="font-size:13px;" data-suite-status>Last run: 31 of 31 attacks blocked · 2 hours ago</span>
+          </div>
+        </div>
+        <div class="banner-side">
+          <div class="mini-stat"><b>31</b><span>Attack tests</span></div>
+          <div class="mini-stat"><b style="color:var(--green)">0</b><span>Open high findings</span></div>
+        </div>
+      </section>
+
+      <section class="lecture-tiles">
+        <div class="lt pass" data-score="5/5"><span class="l">L3</span><b>Input validation</b><div class="res"><span>5/5 passed</span><svg class="ico" style="width:16px;height:16px"><use href="#i-check"/></svg></div></div>
+        <div class="lt pass" data-score="4/4"><span class="l">L4</span><b>Memory safety</b><div class="res"><span>4/4 passed</span><svg class="ico" style="width:16px;height:16px"><use href="#i-check"/></svg></div></div>
+        <div class="lt pass" data-score="4/4"><span class="l">L5</span><b>SDLC and testing</b><div class="res"><span>4/4 passed</span><svg class="ico" style="width:16px;height:16px"><use href="#i-check"/></svg></div></div>
+        <div class="lt pass" data-score="5/5"><span class="l">L6</span><b>Auth and crypto</b><div class="res"><span>5/5 passed</span><svg class="ico" style="width:16px;height:16px"><use href="#i-check"/></svg></div></div>
+        <div class="lt pass" data-score="4/4"><span class="l">L7</span><b>Files and OS</b><div class="res"><span>4/4 passed</span><svg class="ico" style="width:16px;height:16px"><use href="#i-check"/></svg></div></div>
+        <div class="lt pass" data-score="5/5"><span class="l">L8</span><b>Web and injection</b><div class="res"><span>5/5 passed</span><svg class="ico" style="width:16px;height:16px"><use href="#i-check"/></svg></div></div>
+        <div class="lt pass" data-score="4/4"><span class="l">L9</span><b>Malware and resources</b><div class="res"><span>4/4 passed</span><svg class="ico" style="width:16px;height:16px"><use href="#i-check"/></svg></div></div>
+      </section>
+
+      <div class="grid g-4">
+        <div class="card metric"><small>SAST detection rate</small><b>82%</b><span class="delta up">41 of 50 confirmed issues</span></div>
+        <div class="card metric"><small>False positive rate</small><b>9%</b><span class="delta up">↓ from 31% after triage</span></div>
+        <div class="card metric"><small>Mean time to remediate</small><b>1.6 d</b><span class="delta up">↓ from 4.0 days in v0</span></div>
+        <div class="card metric"><small>Attack surface</small><b>−45%</b><span class="delta up">38 → 21 public endpoints</span></div>
+      </div>
+
+      <div class="grid g-3-2">
+        <section class="card">
+          <div class="card-head"><h3><svg class="ico"><use href="#i-bug"/></svg> Findings · v0 vs today</h3><div class="legend" style="margin:0;"><span><i style="background:var(--red)"></i>v0 baseline</span><span><i style="background:var(--blue)"></i>Today</span></div></div>
+          <div class="bars">
+            <div class="bar"><div style="display:flex; gap:6px; align-items:flex-end; height:130px;"><i style="flex:1; height:92%"></i><i style="flex:1; height:12%; background:linear-gradient(180deg,var(--blue),rgba(47,107,255,.3))"></i></div>SAST</div>
+            <div class="bar"><div style="display:flex; gap:6px; align-items:flex-end; height:130px;"><i style="flex:1; height:60%"></i><i style="flex:1; height:6%; background:linear-gradient(180deg,var(--blue),rgba(47,107,255,.3))"></i></div>SCA</div>
+            <div class="bar"><div style="display:flex; gap:6px; align-items:flex-end; height:130px;"><i style="flex:1; height:74%"></i><i style="flex:1; height:9%; background:linear-gradient(180deg,var(--blue),rgba(47,107,255,.3))"></i></div>DAST</div>
+            <div class="bar"><div style="display:flex; gap:6px; align-items:flex-end; height:130px;"><i style="flex:1; height:30%"></i><i style="flex:1; height:2%; background:linear-gradient(180deg,var(--blue),rgba(47,107,255,.3))"></i></div>Secrets</div>
+            <div class="bar"><div style="display:flex; gap:6px; align-items:flex-end; height:130px;"><i style="flex:1; height:46%"></i><i style="flex:1; height:4%; background:linear-gradient(180deg,var(--blue),rgba(47,107,255,.3))"></i></div>Manual</div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h3><svg class="ico"><use href="#i-link"/></svg> Grade ledger</h3><span class="chip green"><span class="dot"></span> Chain intact</span></div>
+          <p class="muted" style="font-size:13.5px;">1,284 entries verified. Every grade change is linked to the one before it and signed.</p>
+          <div class="ledger">
+            <span class="blk">#1281</span><span class="lnk"></span><span class="blk">#1282</span><span class="lnk"></span><span class="blk">#1283</span><span class="lnk"></span><span class="blk">#1284</span>
+          </div>
+          <p class="mono faint" style="font-size:12px; margin-top:14px; word-break:break-all;">head: 3c9e7d1a…f02b · checked 10:52:14</p>
+          <a class="btn btn-ghost btn-sm btn-square" href="#" style="margin-top:14px;"><svg class="ico" style="width:16px;height:16px"><use href="#i-refresh"/></svg> Verify again</a>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head"><h3><svg class="ico"><use href="#i-server"/></svg> Security event log</h3><div class="toolbar"><div class="seg"><button class="on">All</button><button>Auth</button><button>Files</button><button>Integrity</button></div><a class="btn btn-ghost btn-sm btn-square" href="#"><svg class="ico" style="width:15px;height:15px"><use href="#i-filter"/></svg> Filter</a></div></div>
+        <div class="log">
+          <div class="row"><span class="faint">10:52:14</span><span class="chip green">ledger</span><span>Grade ledger verified · 1,284 entries · chain intact</span><span class="faint">system</span></div>
+          <div class="row"><span class="faint">10:44:51</span><span class="chip amber">integrity</span><span>Tab switch #3 during CN301 Quiz 3</span><span class="faint">20230088</span></div>
+          <div class="row"><span class="faint">10:41:09</span><span class="chip red">session</span><span>Second device login blocked · attempt locked</span><span class="faint">20230212</span></div>
+          <div class="row"><span class="faint">10:12:37</span><span class="chip red">upload</span><span>Rejected "answer.pdf" · content is not a PDF (magic bytes)</span><span class="faint">20230177</span></div>
+          <div class="row"><span class="faint">09:58:02</span><span class="chip amber">auth</span><span>5 failed sign-ins · account paused 15 min</span><span class="faint">10.0.4.23</span></div>
+          <div class="row"><span class="faint">09:31:46</span><span class="chip blue">crypto</span><span>Paper key rotated · v7 → v8 · 3 exams re-sealed</span><span class="faint">o.khaled</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<script src="assets/examina.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · eXamina</title>
+<link rel="stylesheet" href="assets/examina.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="index.html">
+      <span class="crest" style="width:34px;height:34px;"><img src="../../assets/brand/rst-university-logo.jpg" alt="RST"></span>
+      <span class="wordmark" data-wordmark>eXamina</span>
+    </a>
+    <a class="side-link active" href="student.html"><svg class="ico"><use href="#i-dashboard"/></svg> Dashboard</a>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-calendar"/></svg> My exams <span class="count">3</span></a>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-chart"/></svg> Results</a>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-receipt"/></svg> Receipts</a>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-bell"/></svg> Announcements</a>
+    <div class="side-label">Account</div>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-shield"/></svg> Security</a>
+    <a class="side-link" href="#"><svg class="ico"><use href="#i-settings"/></svg> Settings</a>
+    <div class="side-foot">
+      <div class="quote-card"><p>"Integrity is doing it right when no one is watching."</p></div>
+      <a class="side-link" href="login.html" style="margin-top:10px;"><svg class="ico"><use href="#i-logout"/></svg> Sign out</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <label class="search"><svg class="ico"><use href="#i-search"/></svg><input class="input" placeholder="Search exams, courses, results" aria-label="Search"><kbd>/</kbd></label>
+      <span class="spacer"></span>
+      <button class="icon-btn" aria-label="Notifications"><svg class="ico"><use href="#i-bell"/></svg><span class="pip"></span></button>
+      <div class="user"><span class="avatar">SA</span><span><b>Sara Ahmed</b><span class="faint">Student · 20230145</span></span></div>
+    </header>
+
+    <div class="content">
+      <section class="banner">
+        <div class="ribbon" aria-hidden="true"></div>
+        <div>
+          <span class="eyebrow">Fall 2026/2027 · Week 12</span>
+          <h1>Good morning, Sara</h1>
+          <p>You have 2 exams this week. Your Secure Programming final is sealed and ready.</p>
+        </div>
+        <div class="banner-side">
+          <div class="mini-stat"><b>9</b><span>Exams this term</span></div>
+          <div class="mini-stat"><b>86%</b><span>Average score</span></div>
+          <div class="mini-stat"><b>14</b><span>Signed receipts</span></div>
+        </div>
+      </section>
+
+      <div class="grid g-3-2">
+        <section class="card next-exam">
+          <div class="ribbon md" aria-hidden="true"></div>
+          <div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="chip blue"><svg class="ico" style="width:13px;height:13px"><use href="#i-lock"/></svg> Sealed</span>
+              <span class="chip">Next exam</span>
+            </div>
+            <h2>Secure Programming · Final</h2>
+            <div class="meta-row">
+              <span><svg class="ico" style="width:16px;height:16px"><use href="#i-calendar"/></svg> Sun 20 Dec</span>
+              <span><svg class="ico" style="width:16px;height:16px"><use href="#i-clock"/></svg> 10:00 · 90 min</span>
+              <span><svg class="ico" style="width:16px;height:16px"><use href="#i-pin"/></svg> Lab 3 · Hall code</span>
+            </div>
+            <div class="countdown" data-countdown="743520">
+              <div><b data-d>08</b><span>days</span></div>
+              <div><b data-h>14</b><span>hours</span></div>
+              <div><b data-m>32</b><span>min</span></div>
+              <div><b data-s>00</b><span>sec</span></div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a class="btn btn-primary btn-square" href="exam.html">Open exam lobby <svg class="ico"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn-ghost btn-square" href="#">Exam rules</a>
+            </div>
+          </div>
+          <div class="ring" style="--p:72;"><div><span>Ready</span><b>72%</b><span>practice</span></div></div>
+        </section>
+
+        <section class="card calendar">
+          <div class="cal-head"><h3>December 2026</h3><div style="display:flex; gap:6px;"><button class="icon-btn" style="width:32px;height:32px" aria-label="Previous month">‹</button><button class="icon-btn" style="width:32px;height:32px" aria-label="Next month">›</button></div></div>
+          <div class="cal-grid">
+            <span class="dow">Sun</span><span class="dow">Mon</span><span class="dow">Tue</span><span class="dow">Wed</span><span class="dow">Thu</span><span class="dow">Fri</span><span class="dow">Sat</span>
+            <span class="d mute">29</span><span class="d mute">30</span><span class="d">1</span><span class="d">2</span><span class="d">3</span><span class="d">4</span><span class="d">5</span>
+            <span class="d">6</span><span class="d">7</span><span class="d">8</span><span class="d">9</span><span class="d">10</span><span class="d today">11</span><span class="d">12</span>
+            <span class="d">13</span><span class="d quiz">14</span><span class="d">15</span><span class="d quiz">16</span><span class="d due">17</span><span class="d">18</span><span class="d">19</span>
+            <span class="d exam">20</span><span class="d">21</span><span class="d">22</span><span class="d exam">23</span><span class="d">24</span><span class="d">25</span><span class="d">26</span>
+            <span class="d">27</span><span class="d">28</span><span class="d">29</span><span class="d">30</span><span class="d">31</span><span class="d mute">1</span><span class="d mute">2</span>
+          </div>
+          <div class="legend"><span><i style="background:var(--blue)"></i>Exam</span><span><i style="background:var(--blue-soft)"></i>Quiz</span><span><i style="background:var(--amber); border-radius:50%"></i>Deadline</span></div>
+        </section>
+      </div>
+
+      <div class="grid g-3">
+        <article class="card exam-card">
+          <div class="cover"><span class="chip blue">Sealed · Sun 20 Dec</span></div>
+          <div class="body"><h3>Secure Programming · Final</h3><p class="faint" style="font-size:13px;">Dr. Laila Mansour · 40 questions</p></div>
+        </article>
+        <article class="card exam-card">
+          <div class="cover alt"><span class="chip">Wed 23 Dec</span></div>
+          <div class="body"><h3>Artificial Intelligence · Final</h3><p class="faint" style="font-size:13px;">Hall exam · 60 min · 30 questions</p></div>
+        </article>
+        <article class="card exam-card">
+          <div class="cover alt2"><span class="chip amber">Quiz · Mon 14 Dec</span></div>
+          <div class="body"><h3>Computer Networks · Quiz 3</h3><p class="faint" style="font-size:13px;">Online · 20 min · 10 questions</p></div>
+        </article>
+      </div>
+
+      <div class="grid g-2">
+        <section class="card">
+          <div class="card-head"><h3><svg class="ico"><use href="#i-chart"/></svg> Recent results</h3><a href="#" style="font-size:13px;">View all</a></div>
+          <div class="list">
+            <div class="list-row"><span class="icon-badge"><svg class="ico"><use href="#i-book"/></svg></span><div><b>Secure Programming · Midterm</b><small>Published 2 Dec · ledger verified</small><div class="progress" style="margin-top:8px;"><i style="width:85%"></i></div></div><span class="score">17/20</span></div>
+            <div class="list-row"><span class="icon-badge"><svg class="ico"><use href="#i-book"/></svg></span><div><b>Computer Networks · Quiz 2</b><small>Published 28 Nov · ledger verified</small><div class="progress" style="margin-top:8px;"><i style="width:90%"></i></div></div><span class="score">18/20</span></div>
+            <div class="list-row"><span class="icon-badge"><svg class="ico"><use href="#i-book"/></svg></span><div><b>Databases · Lab test</b><small>Submitted 9 Dec</small><div class="progress" style="margin-top:8px;"><i style="width:35%; background:var(--amber)"></i></div></div><span class="chip amber">Grading</span></div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h3><svg class="ico"><use href="#i-receipt"/></svg> Submission receipts</h3><a href="#" style="font-size:13px;">Verify a receipt</a></div>
+          <div class="list">
+            <div class="list-row"><span class="icon-badge"><svg class="ico"><use href="#i-fingerprint"/></svg></span><div><b>Databases · Lab test</b><small class="mono">sha256:4be1…09c2 · 9 Dec 13:41:07</small></div><span class="chip green"><span class="dot"></span> Valid</span></div>
+            <div class="list-row"><span class="icon-badge"><svg class="ico"><use href="#i-fingerprint"/></svg></span><div><b>Secure Programming · Midterm</b><small class="mono">sha256:9f2c…a71e · 25 Nov 11:58:42</small></div><span class="chip green"><span class="dot"></span> Valid</span></div>
+            <div class="list-row"><span class="icon-badge"><svg class="ico"><use href="#i-fingerprint"/></svg></span><div><b>Computer Networks · Quiz 2</b><small class="mono">sha256:71d0…e5b4 · 24 Nov 09:19:55</small></div><span class="chip green"><span class="dot"></span> Valid</span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/examina.js"></script>
+</body>
+</html>
