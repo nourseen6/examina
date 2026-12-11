@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets and local config (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+instance/
+secrets/
+
+# Runtime data
+uploads/
+*.sqlite3
+*.db
+logs/
+
+# C exercise build output
+build/
+*.o
+*.out
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
