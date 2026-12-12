@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · eXamina{% endblock %}
+{% block content %}
+{# Lecture 3: a safe message and a reference ID. No stack trace, SQL or file paths. #}
+<section class="error-page">
+  <div class="card error-card">
+    <div class="code">{{ code }}</div>
+    <h1>{{ title }}</h1>
+    <p class="muted">{{ message }}</p>
+    <p class="ref">Reference: {{ ref }}</p>
+    <div class="actions">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('public.index') }}">Back to home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

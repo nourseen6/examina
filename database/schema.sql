@@ -1,0 +1,130 @@
+-- eXamina database schema (SQLite)
+--
+-- Defense in depth: the server validates every input first (Lecture 3),
+-- and these CHECK constraints are a second wall in the database itself.
+-- Even a bug in the code cannot store a role of "superadmin", a duration of
+-- 99999 minutes or an answer of 7 (Lecture 3 ranges, Lecture 4 integer limits).
+
+PRAGMA foreign_keys = ON;
+
+DROP TABLE IF EXISTS security_log;
+DROP TABLE IF EXISTS files;
+DROP TABLE IF EXISTS answers;
+DROP TABLE IF EXISTS attempts;
+DROP TABLE IF EXISTS questions;
+DROP TABLE IF EXISTS exams;
+DROP TABLE IF EXISTS enrollments;
+DROP TABLE IF EXISTS courses;
+DROP TABLE IF EXISTS users;
+
+-- Everyone who can sign in. The role is set by the server, never by a form.
+CREATE TABLE users (
+    id              INTEGER PRIMARY KEY,
+    university_id   TEXT UNIQUE CHECK (university_id IS NULL OR (length(university_id) = 8 AND university_id NOT GLOB '*[^0-9]*')),
+    full_name       TEXT NOT NULL CHECK (length(full_name) BETWEEN 2 AND 60),
+    email           TEXT NOT NULL UNIQUE CHECK (length(email) <= 80 AND email LIKE '%@rst.edu.eg'),
+    password_hash   TEXT NOT NULL,                       -- bcrypt hash, includes its own salt
+    role            TEXT NOT NULL CHECK (role IN ('student', 'instructor', 'admin')),
+    totp_secret     TEXT,                                -- encrypted (Step 2), staff only
+    is_active       INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    failed_logins   INTEGER NOT NULL DEFAULT 0 CHECK (failed_logins BETWEEN 0 AND 1000),
+    locked_until    TEXT,
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE courses (
+    id      INTEGER PRIMARY KEY,
+    code    TEXT NOT NULL UNIQUE CHECK (length(code) BETWEEN 3 AND 10),
+    title   TEXT NOT NULL CHECK (length(title) BETWEEN 3 AND 80)
+);
+
+-- Which students take which course. A student only sees exams of their courses.
+CREATE TABLE enrollments (
+    student_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    course_id   INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+    PRIMARY KEY (student_id, course_id)
+);
+
+CREATE TABLE exams (
+    id              INTEGER PRIMARY KEY,
+    course_id       INTEGER NOT NULL REFERENCES courses(id),
+    instructor_id   INTEGER NOT NULL REFERENCES users(id),
+    title           TEXT NOT NULL CHECK (length(title) BETWEEN 3 AND 80),
+    starts_at       TEXT NOT NULL,                       -- UTC, ISO 8601
+    duration_min    INTEGER NOT NULL CHECK (duration_min BETWEEN 5 AND 180),
+    status          TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'results_out')),
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- MCQ questions. In Step 5 the body, options and key are stored encrypted
+-- until the exam starts (Lecture 6).
+CREATE TABLE questions (
+    id              INTEGER PRIMARY KEY,
+    exam_id         INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+    position        INTEGER NOT NULL CHECK (position BETWEEN 1 AND 100),
+    body            TEXT NOT NULL,
+    option_1        TEXT NOT NULL,
+    option_2        TEXT NOT NULL,
+    option_3        TEXT NOT NULL,
+    option_4        TEXT NOT NULL,
+    correct_option  INTEGER NOT NULL CHECK (correct_option BETWEEN 1 AND 4),
+    marks           INTEGER NOT NULL DEFAULT 1 CHECK (marks BETWEEN 1 AND 100),
+    UNIQUE (exam_id, position)
+);
+
+-- One attempt per student per exam.
+CREATE TABLE attempts (
+    id              INTEGER PRIMARY KEY,
+    exam_id         INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+    student_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    started_at      TEXT NOT NULL DEFAULT (datetime('now')),
+    submitted_at    TEXT,
+    score           INTEGER CHECK (score IS NULL OR score BETWEEN 0 AND 10000),
+    receipt_code    TEXT UNIQUE,
+    receipt_hash    TEXT,                                -- SHA-256 of the answers
+    receipt_sig     TEXT,                                -- HMAC signature (Step 3)
+    UNIQUE (exam_id, student_id)
+);
+
+CREATE TABLE answers (
+    attempt_id      INTEGER NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
+    question_id     INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+    chosen_option   INTEGER NOT NULL CHECK (chosen_option BETWEEN 1 AND 4),
+    saved_at        TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (attempt_id, question_id)
+);
+
+-- Uploaded files (Step 4). The real name on disk is random; the original
+-- name is only kept here, after validation.
+CREATE TABLE files (
+    id              INTEGER PRIMARY KEY,
+    owner_id        INTEGER NOT NULL REFERENCES users(id),
+    exam_id         INTEGER REFERENCES exams(id) ON DELETE CASCADE,
+    kind            TEXT NOT NULL CHECK (kind IN ('exam_attachment', 'answer_sheet')),
+    original_name   TEXT NOT NULL CHECK (length(original_name) BETWEEN 1 AND 100),
+    stored_name     TEXT NOT NULL UNIQUE,
+    size_bytes      INTEGER NOT NULL CHECK (size_bytes BETWEEN 1 AND 5242880),
+    sha256          TEXT NOT NULL CHECK (length(sha256) = 64),
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Append-only security events.
+CREATE TABLE security_log (
+    id          INTEGER PRIMARY KEY,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    event       TEXT NOT NULL CHECK (length(event) <= 60),
+    severity    TEXT NOT NULL CHECK (severity IN ('info', 'warning', 'critical')),
+    user_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    ip          TEXT,
+    detail      TEXT CHECK (detail IS NULL OR length(detail) <= 500)
+);
+
+CREATE INDEX idx_exams_course ON exams(course_id);
+CREATE INDEX idx_attempts_student ON attempts(student_id);
+CREATE INDEX idx_log_created ON security_log(created_at);
+
+-- The log only grows: block edits and deletes at the database level too.
+CREATE TRIGGER security_log_no_update BEFORE UPDATE ON security_log
+BEGIN SELECT RAISE(ABORT, 'security_log is append-only'); END;
+CREATE TRIGGER security_log_no_delete BEFORE DELETE ON security_log
+BEGIN SELECT RAISE(ABORT, 'security_log is append-only'); END;

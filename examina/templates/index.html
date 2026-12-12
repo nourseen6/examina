@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="giant" aria-hidden="true">EXAMINA</div>
+  <div class="ribbon" aria-hidden="true"></div>
+  <div class="container hero-content">
+    <span class="eyebrow">Alryada University for Science and Technology</span>
+    <h1 class="mt-22">Exams you can <em>trust</em>.</h1>
+    <p class="lead">Sealed papers, fair timing, provable submissions and tamper-evident grades. One secure home for every exam at RST.</p>
+    <div class="actions">
+      <a class="btn btn-primary btn-glow" href="/login">Enter the platform <svg class="ico"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-glass" href="#how"><svg class="ico"><use href="#i-play"/></svg> See how it works</a>
+    </div>
+    <div class="trust-line">
+      <span><svg class="ico"><use href="#i-lock"/></svg> Encrypted until the bell</span>
+      <span><svg class="ico"><use href="#i-fingerprint"/></svg> Two-factor for staff</span>
+      <span><svg class="ico"><use href="#i-receipt"/></svg> Signed receipts</span>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="feature-strip" id="features">
+    <div class="card">
+      <span class="icon-badge"><svg class="ico"><use href="#i-lock"/></svg></span>
+      <h3>Sealed papers</h3>
+      <p>Questions stay encrypted until the exam starts. Answer keys never reach a browser.</p>
+    </div>
+    <div class="card">
+      <span class="icon-badge"><svg class="ico"><use href="#i-clock"/></svg></span>
+      <h3>Fair time</h3>
+      <p>The server's clock decides. Nobody gains a minute by changing their device.</p>
+    </div>
+    <div class="card">
+      <span class="icon-badge"><svg class="ico"><use href="#i-receipt"/></svg></span>
+      <h3>Signed receipts</h3>
+      <p>Every submission gets proof of what was sent and exactly when.</p>
+    </div>
+    <div class="card">
+      <span class="icon-badge"><svg class="ico"><use href="#i-link"/></svg></span>
+      <h3>Tamper-evident grades</h3>
+      <p>Each grade change is chained and signed. Any edit shows who, what and when.</p>
+    </div>
+  </div>
+</div>
+
+{# Live numbers from the database, not hard-coded text. #}
+<div class="ticker" aria-label="Platform activity">
+  <div class="track">
+    {% for _ in range(2) %}
+    <span><b>●</b> {{ stats.exams }} exams on the platform</span>
+    <span><b>●</b> {{ stats.students }} students enrolled</span>
+    <span><b>●</b> {{ stats.questions }} questions stored</span>
+    <span><b>●</b> {{ stats.events }} security events on the record</span>
+    <span><b>●</b> Every page served over HTTPS</span>
+    <span><b>●</b> Errors never reveal internal details</span>
+    <span><b>●</b> Security log is append-only</span>
+    {% endfor %}
+  </div>
+</div>
+
+<section class="section" id="how">
+  <div class="container split">
+    <div>
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>From the instructor's desk to a verified grade.</h2>
+        <p>Every step leaves evidence, so a result can be trusted long after the exam is over.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="num">I</span><div><h3>Build and seal</h3><p>Instructors write questions, set the window and publish. The paper is encrypted on the spot.</p></div></div>
+        <div class="step"><span class="num">II</span><div><h3>Take it fairly</h3><p>Students get their own question order, a server-timed clock and autosave on every answer.</p></div></div>
+        <div class="step"><span class="num">III</span><div><h3>Submit with proof</h3><p>A signed receipt binds the answers' fingerprint to the exact second they arrived.</p></div></div>
+        <div class="step"><span class="num">IV</span><div><h3>Grade on the record</h3><p>Every mark enters a hash-chained ledger that anyone with access can verify in one click.</p></div></div>
+      </div>
+    </div>
+    <div class="photo-panel">
+      <div class="ribbon md" aria-hidden="true"></div>
+      <div class="card overlay-card receipt">
+        <div class="card-head">
+          <h3><svg class="ico"><use href="#i-receipt"/></svg> Submission receipt</h3>
+          <span class="chip green"><span class="dot"></span> Verified</span>
+        </div>
+        <div class="row"><span class="k">Exam</span><span class="v">CSS404 · Final</span></div>
+        <div class="row"><span class="k">Submitted</span><span class="v">20 Dec 2026 · 11:58:42</span></div>
+        <div class="row"><span class="k">Fingerprint</span><span class="v">sha256:9f2c…a71e</span></div>
+        <div class="row"><span class="k">Signature</span><span class="v">ed25519:5b0e…c93d</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats-band" id="trust">
+  <div class="container">
+    <div class="stat"><b>0</b><span>Answer keys sent to browsers</span></div>
+    <div class="stat"><b>100%</b><span>Submissions with a signed receipt</span></div>
+    <div class="stat"><b>1 click</b><span>To verify the full grade history</span></div>
+    <div class="stat"><b>24/7</b><span>Security events on the record</span></div>
+  </div>
+</section>
+
+<section class="section" id="roles">
+  <div class="container">
+    <div class="section-head center text-center">
+      <span class="eyebrow">Both sides of the desk</span>
+      <h2>Built for the exam hall.</h2>
+      <p>Students sit sealed exams and keep a receipt for every answer. Instructors build, run and grade them on a record nobody can quietly change.</p>
+    </div>
+    <div class="role-grid">
+      <div class="card role-card">
+        <div class="cover"><div class="ribbon sm" aria-hidden="true"></div></div>
+        <div class="body">
+          <h3>Students</h3>
+          <ul><li>Calendar of every upcoming exam</li><li>Calm, focused exam room with autosave</li><li>Receipts and published results in one place</li></ul>
+        </div>
+      </div>
+      <div class="card role-card">
+        <div class="cover c2"><div class="ribbon sm" aria-hidden="true"></div></div>
+        <div class="body">
+          <h3>Instructors</h3>
+          <ul><li>Exam builder with question banks</li><li>Hall codes, randomization and watermarking</li><li>Grading workspace and integrity reports</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="cta">
+    <div class="ribbon" aria-hidden="true"></div>
+    <span class="eyebrow">Ready when the bell rings</span>
+    <h2 class="mt-14">Every exam sealed. Every grade on the record.</h2>
+    <p>Sign in with your university account to see your exams, receipts and results.</p>
+    <a class="btn btn-primary" href="/login">Sign in to eXamina <svg class="ico"><use href="#i-arrow"/></svg></a>
+  </div>
+</div>
+{% endblock %}
