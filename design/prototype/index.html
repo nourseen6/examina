@@ -34,7 +34,7 @@
   <div class="container hero-content">
     <span class="eyebrow">Alryada University for Science and Technology</span>
     <h1 style="margin-top:22px;">Exams you can <em>trust</em>.</h1>
-    <p class="lead">Sealed papers, fair timing, provable submissions and tamper-evident grades. One secure home for every exam at RST.</p>
+    <p class="lead">Locked papers, fair timing, proof of every submission and grades nobody can quietly change. One secure home for every exam at RST.</p>
     <div class="actions">
       <a class="btn btn-primary btn-glow" href="login.html">Enter the platform <svg class="ico"><use href="#i-arrow"/></svg></a>
       <a class="btn btn-glass" href="#how"><svg class="ico"><use href="#i-play"/></svg> See how it works</a>
@@ -42,7 +42,7 @@
     <div class="trust-line">
       <span><svg class="ico"><use href="#i-lock"/></svg> Encrypted until the bell</span>
       <span><svg class="ico"><use href="#i-fingerprint"/></svg> Two-factor for staff</span>
-      <span><svg class="ico"><use href="#i-receipt"/></svg> Signed receipts</span>
+      <span><svg class="ico"><use href="#i-receipt"/></svg> A receipt for every exam</span>
     </div>
   </div>
 </section>
@@ -61,33 +61,33 @@
     </div>
     <div class="card">
       <span class="icon-badge"><svg class="ico"><use href="#i-receipt"/></svg></span>
-      <h3>Signed receipts</h3>
-      <p>Every submission gets proof of what was sent and exactly when.</p>
+      <h3>Proof you submitted</h3>
+      <p>Every submission gets a receipt showing what was sent and exactly when.</p>
     </div>
     <div class="card">
       <span class="icon-badge"><svg class="ico"><use href="#i-link"/></svg></span>
-      <h3>Tamper-evident grades</h3>
-      <p>Each grade change is chained and signed. Any edit shows who, what and when.</p>
+      <h3>Grades on the record</h3>
+      <p>No grade can be changed quietly. Any edit shows who made it, what changed and when.</p>
     </div>
   </div>
 </div>
 
 <div class="ticker" aria-label="Live security activity">
   <div class="track">
-    <span><b>●</b> Paper sealed · AES-256-GCM · CSS404 Final</span>
-    <span><b>●</b> Receipt signed · ed25519 · 11:58:42</span>
-    <span><b>●</b> Ledger verified · 1,284 entries intact</span>
-    <span><b>●</b> Upload blocked · not a real PDF</span>
-    <span><b>●</b> Second device refused · attempt locked</span>
-    <span><b>●</b> Session rotated after sign-in</span>
-    <span><b>●</b> CSRF token checked · POST /answers</span>
-    <span><b>●</b> Paper sealed · AES-256-GCM · CSS404 Final</span>
-    <span><b>●</b> Receipt signed · ed25519 · 11:58:42</span>
-    <span><b>●</b> Ledger verified · 1,284 entries intact</span>
-    <span><b>●</b> Upload blocked · not a real PDF</span>
-    <span><b>●</b> Second device refused · attempt locked</span>
-    <span><b>●</b> Session rotated after sign-in</span>
-    <span><b>●</b> CSRF token checked · POST /answers</span>
+    <span><b>●</b> CSS404 Final locked until 10:00 AM</span>
+    <span><b>●</b> Receipt issued · 11:58:42</span>
+    <span><b>●</b> Grade record checked · nothing changed</span>
+    <span><b>●</b> Fake PDF upload blocked</span>
+    <span><b>●</b> Second device refused · attempt kept safe</span>
+    <span><b>●</b> Wrong code three times · sign-in paused</span>
+    <span><b>●</b> Answers autosaved · 42 students online</span>
+    <span><b>●</b> CSS404 Final locked until 10:00 AM</span>
+    <span><b>●</b> Receipt issued · 11:58:42</span>
+    <span><b>●</b> Grade record checked · nothing changed</span>
+    <span><b>●</b> Fake PDF upload blocked</span>
+    <span><b>●</b> Second device refused · attempt kept safe</span>
+    <span><b>●</b> Wrong code three times · sign-in paused</span>
+    <span><b>●</b> Answers autosaved · 42 students online</span>
   </div>
 </div>
 
@@ -102,8 +102,8 @@
       <div class="steps">
         <div class="step"><span class="num">I</span><div><h3>Build and seal</h3><p>Instructors write questions, set the window and publish. The paper is encrypted on the spot.</p></div></div>
         <div class="step"><span class="num">II</span><div><h3>Take it fairly</h3><p>Students get their own question order, a server-timed clock and autosave on every answer.</p></div></div>
-        <div class="step"><span class="num">III</span><div><h3>Submit with proof</h3><p>A signed receipt binds the answers' fingerprint to the exact second they arrived.</p></div></div>
-        <div class="step"><span class="num">IV</span><div><h3>Grade on the record</h3><p>Every mark enters a hash-chained ledger that anyone with access can verify in one click.</p></div></div>
+        <div class="step"><span class="num">III</span><div><h3>Submit with proof</h3><p>Students get a receipt that proves what they sent and the exact second it arrived.</p></div></div>
+        <div class="step"><span class="num">IV</span><div><h3>Grade on the record</h3><p>Every grade goes into a record that can't be changed quietly. Any edit shows who made it and when.</p></div></div>
       </div>
     </div>
     <div class="photo-panel">
@@ -111,12 +111,18 @@
       <div class="card overlay-card receipt">
         <div class="card-head">
           <h3><svg class="ico"><use href="#i-receipt"/></svg> Submission receipt</h3>
-          <span class="chip green"><span class="dot"></span> Verified</span>
+          <span class="chip green"><span class="dot"></span> Genuine</span>
         </div>
+        <p class="receipt-lead"><svg class="ico"><use href="#i-check"/></svg> Your answers were received and locked.</p>
         <div class="row"><span class="k">Exam</span><span class="v">CSS404 · Final</span></div>
-        <div class="row"><span class="k">Submitted</span><span class="v">20 Dec 2026 · 11:58:42</span></div>
-        <div class="row"><span class="k">Fingerprint</span><span class="v">sha256:9f2c…a71e</span></div>
-        <div class="row"><span class="k">Signature</span><span class="v">ed25519:5b0e…c93d</span></div>
+        <div class="row"><span class="k">Submitted</span><span class="v">20 Dec 2026 at 11:58:42 AM</span></div>
+        <div class="row"><span class="k">Receipt code</span><span class="v code">EXM-7K2F-9Q4C</span></div>
+        <p class="receipt-note">Keep this code. It proves what you submitted and when.</p>
+        <details class="tech">
+          <summary>Technical details</summary>
+          <div class="row"><span class="k">Answers fingerprint</span><span class="v code">sha256:9f2c…a71e</span></div>
+          <div class="row"><span class="k">eXamina signature</span><span class="v code">ed25519:5b0e…c93d</span></div>
+        </details>
       </div>
     </div>
   </div>
