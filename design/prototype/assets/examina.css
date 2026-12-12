@@ -199,7 +199,7 @@ p { margin: 0; }
 .stats-band .stat b { display: block; font-family: var(--display); font-size: 40px; font-weight: 600; }
 .stats-band .stat span { font-size: 14px; color: var(--text-2); }
 
-.role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.role-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; max-width: 920px; margin-inline: auto; }
 .role-card { overflow: hidden; padding: 0; }
 .role-card .cover { height: 170px; background: linear-gradient(180deg, rgba(4,10,21,.15), rgba(10,23,48,.95)), var(--photo-campus-2) center / cover; position: relative; }
 .role-card .cover.c2 { background: linear-gradient(180deg, rgba(4,10,21,.15), rgba(10,23,48,.95)), var(--photo-facade) center top / 170% auto no-repeat; }
