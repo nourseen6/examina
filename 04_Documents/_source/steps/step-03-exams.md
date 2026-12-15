@@ -195,7 +195,7 @@
 ## 🧪 جرّبي بنفسك
 الموقع شغال على `https://localhost:8443` ببيانات جديدة.
 
-1. **ادخلي بسارة** (`sara.ahmed@rst.edu.eg` / `Examina-Demo-2026`):
+1. **ادخلي بسارة** (`sara.ahmed@rst.edu.eg` / الباسورد اللي في `instance/demo-password.txt`):
     - "Lab test" **مفتوح دلوقتي** (فاتح من 10 دقايق، ومدته 45 دقيقة). دوسي Start وجاوبي، وشوفي "Saved to the server".
     - افتحي DevTools (F12) ← Network، واختاري إجابة: هتشوفي طلب الـ JSON.
     - جربي في الـ address bar تغيّري `q=1` لـ `q=99` ← 404.

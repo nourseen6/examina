@@ -12,6 +12,7 @@ import pytest
 from examina import create_app
 from examina.db import init_db
 from examina.lab import flag_for
+from conftest import TEST_PASSWORD
 from examina.seed import seed
 from test_step2_accounts import BASE, STUDENT, login
 
@@ -21,7 +22,7 @@ def lab_app(tmp_path):
     app = create_app(testing=True, instance_path=tmp_path / "instance", lab=True)
     with app.app_context():
         init_db()
-        seed()
+        seed(TEST_PASSWORD)
     return app
 
 

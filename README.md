@@ -88,12 +88,16 @@ Requires Python 3.12 or newer. Runs on your own machine only (`127.0.0.1`).
 git clone https://github.com/nourseen6/examina.git
 cd examina
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r 01_Source_Code\requirements.txt
+.\.venv\Scripts\python.exe -m pip install --require-hashes -r 01_Source_Code\requirements-dev.txt
 cd 01_Source_Code
 ..\.venv\Scripts\python.exe run.py
 ```
 
-Then open `https://localhost:8443`. The first run creates the database with fictional demo data, a secret key and a local HTTPS certificate in `01_Source_Code/instance/` (never committed). Your browser warns about the self-signed certificate; that is expected on localhost.
+Every package is pinned to an exact version and SHA-256 hash, so a changed or substituted package is refused (`requirements.txt` to run the app, `requirements-dev.txt` adds the test and scan tools).
+
+Then open `https://localhost:8443`. The first run creates the database with fictional demo data, a secret key, the encryption keys and a local HTTPS certificate in `01_Source_Code/instance/` (never committed). Your browser warns about the self-signed certificate; that is expected on localhost.
+
+The demo accounts (`sara.ahmed@rst.edu.eg`, `laila.mansour@rst.edu.eg`, `omar.khaled@rst.edu.eg`) share one password, generated on the first run into `01_Source_Code/instance/demo-password.txt`. To choose it yourself, set `EXAMINA_DEMO_PASSWORD` before the first run.
 
 Run the tests:
 

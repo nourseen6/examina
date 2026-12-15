@@ -44,6 +44,9 @@ from examina import create_app
 from examina.db import init_db
 from examina.seed import seed
 
+# A fresh random password for every test run: nothing to hard-code, nothing to leak.
+TEST_PASSWORD = "Test-" + secrets.token_urlsafe(12)
+
 
 @pytest.fixture()
 def app(tmp_path):
@@ -61,7 +64,7 @@ def app(tmp_path):
 
     with app.app_context():
         init_db()
-        seed()
+        seed(TEST_PASSWORD)
     yield app
 
 

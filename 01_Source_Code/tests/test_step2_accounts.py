@@ -10,7 +10,7 @@ import pyotp
 import pytest
 
 from examina import auth, create_app, crypto
-from examina.seed import DEMO_PASSWORD
+from conftest import TEST_PASSWORD as DEMO_PASSWORD
 
 BASE = "https://localhost"
 STUDENT = "sara.ahmed@rst.edu.eg"

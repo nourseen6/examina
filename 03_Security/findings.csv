@@ -1,11 +1,11 @@
 id,origin,tool,location,cwe,title,severity,classification,detected_at,fixed_at,fix
-R1,real,Bandit B105,01_Source_Code/examina/seed.py:15,CWE-798,Demo password hard-coded in source,Low,TP,2026-12-15 15:37:31,,
+R1,real,Bandit B105,01_Source_Code/examina/seed.py:15,CWE-798,Demo password hard-coded in source,Low,TP,2026-12-15 15:37:31,2026-12-15 20:45:05,seed.demo_password: from EXAMINA_DEMO_PASSWORD or generated per install into instance/demo-password.txt (0600); tests use a random password per run
 R2,real,Fuzzer,routes with <int:...> e.g. /exams/<id>,CWE-190,Unbounded integer in URL overflows SQLite and returns 500,Medium,TP,2026-12-15 15:37:31,2026-12-15 15:38:54,BoundedIntConverter caps URL integers at 2^31-1 (404 beyond)
 R3,real,Header check,all responses,CWE-693,Missing security headers (HSTS CSP X-Frame-Options nosniff Referrer-Policy Permissions-Policy),Medium,TP,2026-12-15 15:37:31,2026-12-15 20:32:25,"web_security.add_headers: CSP self-only without inline, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP/CORP; HSTS on the real domain"
 R4,real,Header check,Server header,CWE-200,Server banner discloses Werkzeug and Python versions,Low,TP,2026-12-15 15:37:31,2026-12-15 20:32:25,run.py QuietRequestHandler: Server header is 'eXamina' only
 R5,real,Manual review,all POST forms,CWE-352,No CSRF token on state-changing forms (SameSite=Lax only),Medium,TP,2026-12-15 15:37:31,2026-12-15 20:32:25,"web_security: HMAC CSRF token bound to a __Host- cookie and the session, on every POST form and the JSON API"
-R6,real,Manual review,01_Source_Code/requirements.txt,CWE-1104,Dependencies not pinned and not hash-verified,Low,TP,2026-12-15 15:37:31,,
-R7,real,pip-audit,.venv pip 25.3,CWE-1395,Known vulnerabilities in pip used to build the environment,Low,TP,2026-12-15 15:37:31,,
+R6,real,Manual review,01_Source_Code/requirements.txt,CWE-1104,Dependencies not pinned and not hash-verified,Low,TP,2026-12-15 15:37:31,2026-12-15 20:45:05,requirements.in -> requirements.txt via pip-compile --generate-hashes; install with --require-hashes; tamper test in 03_Security/evidence/R6-hash-tamper-test.txt
+R7,real,pip-audit,.venv pip 25.3,CWE-1395,Known vulnerabilities in pip used to build the environment,Low,TP,2026-12-15 15:37:31,2026-12-15 20:45:05,pip upgraded 25.3 -> 26.3.1 and pinned with hashes in requirements-dev.txt; pip-audit of the environment: no known vulnerabilities
 R8,real,Manual review,static/css/examina.css and templates,CWE-829,Fonts and photos loaded from third-party sites,Low,TP,2026-12-15 15:37:31,2026-12-15 20:32:25,Fonts (OFL) and campus photos served from /static; CSP font-src/img-src 'self'
 S-L3-01,seeded,none,lab/challenges/c3_signup.py,CWE-602,Validation only in the browser,Medium,FN,,,
 S-L3-02,seeded,none,lab/challenges/c3_signup.py,CWE-915,Role taken from the form (mass assignment),High,FN,,,

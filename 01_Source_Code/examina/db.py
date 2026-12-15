@@ -80,7 +80,7 @@ def init_app(app: Flask) -> None:
     @app.cli.command("seed")
     def seed_command():
         """Reset the database and load the fictional demo data."""
-        from .seed import seed
+        from .seed import DEMO_PASSWORD_FILE, demo_password, seed
         init_db()
-        seed()
-        click.echo("Database reset and filled with fictional demo data.")
+        seed(demo_password(app.instance_path))
+        click.echo(f"Database reset and filled with fictional demo data. Password: instance/{DEMO_PASSWORD_FILE}")

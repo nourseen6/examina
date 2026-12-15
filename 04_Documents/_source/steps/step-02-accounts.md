@@ -238,7 +238,7 @@ cd 01_Source_Code
 
 وافتحي `https://localhost:8443`. البراوزر هيقول إن الشهادة مش موثوقة لأننا عملناها بنفسنا، فاختاري **Advanced ← Continue**.
 
-1. **طالب:** `sara.ahmed@rst.edu.eg` والباسورد `Examina-Demo-2026`.
+1. **طالب:** `sara.ahmed@rst.edu.eg` والباسورد اللي في `instance/demo-password.txt`.
 2. **القفل:** اعملي Sign out، ودخّلي باسورد غلط 5 مرات، وشوفي الرسالة.
 3. **الدكتور:** `laila.mansour@rst.edu.eg` بنفس الباسورد. هيطلعلك QR، صوّريه بـ **Google Authenticator** واكتبي الكود.
 4. **الأدمن:** `omar.khaled@rst.edu.eg` (وهيطلب QR كمان). افتحي صفحة الأدمن، **وشوفي كل اللي عملتيه متسجل في السجل**.

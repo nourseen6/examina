@@ -1,0 +1,9 @@
+Supply-chain check (finding R6), 2026-12-15 20:43:16 UTC
+1) One sha256 of pyotp in requirements.txt changed (first hex digit -> 0) in a copy.
+2) pip install --require-hashes -r tampered.txt in a clean venv:
+   exit code 1
+   ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine the package contents carefully; someone may have tampered with them.
+           Expected sha256 01048a63b47a22bf59baa322f7799f0cac8fcf509d411fd1ca92dce0b087c827
+           Expected     or 023736bbde58bfed2dc08876dbd58fceca051bf8f48ca553063b73f033cda54c
+                Got        c1048a63b47a22bf59baa322f7799f0cac8fcf509d411fd1ca92dce0b087c827
+3) The untouched requirements.txt installs fine with --require-hashes.

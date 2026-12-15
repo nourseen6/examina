@@ -5,6 +5,7 @@
     python run.py --lab     also open the eXamina Security Lab (intentionally vulnerable,
                             localhost only) at https://localhost:8443/lab/
 """
+import os
 import sys
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from werkzeug.serving import WSGIRequestHandler
 from examina import create_app
 from examina.certs import ensure_local_cert
 from examina.db import init_db
-from examina.seed import seed
+from examina.seed import DEMO_PASSWORD_FILE, demo_password, seed
 
 HOST, PORT = "127.0.0.1", 8443  # Localhost only: never exposed to the network.
 
@@ -34,8 +35,11 @@ def main() -> None:
     if reset or not Path(app.config["DATABASE"]).exists():
         with app.app_context():
             init_db()
-            seed()
+            seed(demo_password(app.instance_path))
         print("Database ready with fictional demo data.")
+        if not os.environ.get("EXAMINA_DEMO_PASSWORD"):
+            # The password itself is never printed (console output ends up in logs).
+            print(f"Demo password: see instance/{DEMO_PASSWORD_FILE}")
     if lab:
         from examina.lab import init_lab
         init_lab(app, reset=reset)

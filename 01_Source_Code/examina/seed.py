@@ -4,15 +4,37 @@ Demo accounts (also listed in README.txt for the graders):
     student     sara.ahmed@rst.edu.eg
     instructor  laila.mansour@rst.edu.eg
     admin       omar.khaled@rst.edu.eg
-All demo accounts share DEMO_PASSWORD below. It exists only for local demos.
+All demo accounts share one demo password. It is NOT in the source code
+(finding R1, CWE-798): it comes from the EXAMINA_DEMO_PASSWORD environment
+variable, or is generated once per install into instance/demo-password.txt
+(readable by the owner only).
 """
+import os
+import secrets
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from . import exams as exam_rules
 from .db import get_db
 from .passwords import hash_password
 
-DEMO_PASSWORD = "Examina-Demo-2026"
+DEMO_PASSWORD_FILE = "demo-password.txt"
+
+
+def demo_password(instance_path: str | Path) -> str:
+    """The shared demo password: from the environment, else generated once and kept in instance/."""
+    from_env = os.environ.get("EXAMINA_DEMO_PASSWORD")
+    if from_env:
+        return from_env
+    path = Path(instance_path) / DEMO_PASSWORD_FILE
+    if path.exists():
+        return path.read_text(encoding="utf-8").strip()
+    password = "Demo-" + secrets.token_urlsafe(12)            # 5 + 16 characters, 96 random bits
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(password + "\n")
+    return password
 
 USERS = [
     # (university_id, full_name, email, role)
@@ -67,13 +89,13 @@ def _utc(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%d %H:%M:%S")
 
 
-def seed() -> None:
+def seed(password: str) -> None:
     conn = get_db()
 
     user_ids = {}
     for uni_id, name, email, role in USERS:
         # A fresh salt per user: same password, different stored hash (Lecture 6).
-        pw_hash = hash_password(DEMO_PASSWORD)
+        pw_hash = hash_password(password)
         cur = conn.execute(
             "INSERT INTO users (university_id, full_name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)",
             (uni_id, name, email, pw_hash, role),

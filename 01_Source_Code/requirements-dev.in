@@ -1,0 +1,7 @@
+# Tools for testing, scanning and building the documents (not needed to run eXamina).
+# pip-compile --generate-hashes requirements-dev.in
+-c requirements.txt
+pytest>=8
+bandit>=1.9          # static analysis (Lecture 4, scans)
+pip-audit>=2.9       # known-vulnerable dependencies (Lecture 9, scans)
+markdown>=3.7        # 04_Documents/_source/build_pdfs.py

@@ -159,3 +159,17 @@ def test_TL9_07_oversized_json_is_refused_before_parsing(client, db):
     res = client.post(f"/api/exams/{lab}/answers", data='{"question_id": 1, "option": 1, "pad": "' + "x" * 5000 + '"}',
                       content_type="application/json", base_url=BASE)
     assert res.status_code == 413
+
+
+# ---------------------------------------------------------------- R1: no password in the source
+
+def test_TL6_35_demo_password_is_not_in_the_source_and_is_private(tmp_path, monkeypatch):
+    from examina import seed as seed_module
+    source = Path(seed_module.__file__).read_text(encoding="utf-8")
+    assert not re.search(r'PASSWORD\s*=\s*"', source)
+    monkeypatch.delenv("EXAMINA_DEMO_PASSWORD", raising=False)
+    first = seed_module.demo_password(tmp_path)
+    assert len(first) >= 20 and seed_module.demo_password(tmp_path) == first      # generated once, then kept
+    assert seed_module.demo_password(tmp_path / "other") != first                  # different per install
+    monkeypatch.setenv("EXAMINA_DEMO_PASSWORD", "From-The-Environment-1")
+    assert seed_module.demo_password(tmp_path) == "From-The-Environment-1"
