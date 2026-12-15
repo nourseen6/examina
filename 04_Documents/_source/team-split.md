@@ -110,15 +110,15 @@
 
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
-| Secure upload & download | الدكتور يرفع PDF الامتحان، والطالب يرفع ورقة إجابة | 4 | ☐ |
-| Extension, content type, size | `.pdf` بس · المحتوى يبدأ بـ `%PDF-` · 5 ميجا بالكتير | 4 | ☐ |
-| Safe file names & storage | اسم عشوائي، والملف برا فولدر الموقع | 4 | ☐ |
-| Path traversal | `realpath` والتأكد إن المسار جوه فولدر الملفات | 4 | ☐ |
-| File access permissions | صلاحية `600` + كل واحد يحمّل ملفاته بس | 4 | ☐ |
-| Least privilege | الموقع شغال كيوزر عادي، والتقارير بتفتح الـ database للقراءة بس | 4 | ☐ |
-| Secure temporary files | `mkstemp` | 4 | ☐ |
-| TOCTOU | نفحص ونستخدم نفس الملف المفتوح، ونقله في خطوة واحدة (`os.replace`) | 4 | ☐ |
-| Unauthorized access & execution | الملف بينزل كـ attachment ومبيتشغلش أبدًا | 4 | ☐ |
+| Secure upload & download | الدكتور يرفع PDF الامتحان، والطالب يرفع ورقة إجابة | 4 | ✅ |
+| Extension, content type, size | `.pdf` بس · المحتوى يبدأ بـ `%PDF-` · 4 ميجا للملف (والطلب كله 5) | 4 | ✅ |
+| Safe file names & storage | اسم عشوائي، والملف برا فولدر الموقع | 4 | ✅ |
+| Path traversal | `realpath` والتأكد إن المسار جوه فولدر الملفات | 4 | ✅ |
+| File access permissions | صلاحية `600` + كل واحد يحمّل ملفاته بس | 4 | ✅ |
+| Least privilege | الموقع شغال كيوزر عادي، والتقارير بتفتح الـ database للقراءة بس | 4 | ✅ |
+| Secure temporary files | `mkstemp` | 4 | ✅ |
+| TOCTOU | نفحص ونستخدم نفس الملف المفتوح، ونقله في خطوة واحدة (`os.replace`) | 4 | ✅ |
+| Unauthorized access & execution | الملف بينزل كـ attachment ومبيتشغلش أبدًا | 4 | ✅ |
 
 **Tests:** `shell.php` متسمي `exam.pdf` مرفوض · تحميل `../../app.py` مرفوض · ملف 6 ميجا = 413 · طالب يحمّل ورقة طالب تاني = 403.
 
@@ -146,13 +146,13 @@
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
 | Unauthorized code execution | مفيش `eval` ولا `pickle` على داتا يوزر | 5 | ☐ |
-| Safe parsing of untrusted data | حجم الـ JSON محدود · PDF فيه `/JavaScript` مرفوض | 4، 5 | ☐ |
-| Never execute uploaded files | الملفات بتنزل كـ attachment بس | 4 | ☐ |
+| Safe parsing of untrusted data | حجم الـ JSON محدود · PDF فيه `/JavaScript` مرفوض | 4، 5 | ◐ |
+| Never execute uploaded files | الملفات بتنزل كـ attachment بس | 4 | ✅ |
 | Allocation & release of resources | كل ملف واتصال بيتقفل | 1 | ✅ |
 | Resource limits + DoS | 5 ميجا · rate limits · 50 نتيجة بحث بالكتير | 1، 5 | ◐ |
 | Request size + execution timeouts | `MAX_CONTENT_LENGTH` + timeout لكل حاجة | 1، 5 | ◐ |
 | Dependency verification | المكتبات متثبتة بالـ hash (`--require-hashes`) + pip-audit | 5 | ☐ |
-| File/software integrity verification | SHA-256 لكل ملف، وبيتشيك قبل التحميل | 4 | ☐ |
+| File/software integrity verification | SHA-256 لكل ملف، وبيتشيك قبل التحميل | 4 | ✅ |
 
 **Tests:** PDF فيه `/JavaScript` مرفوض · ملف اتغيّر على الهارد ميتحمّلش · طلب 20 ميجا = 413 · تسطيب بـ hash غلط بيفشل.
 
@@ -170,7 +170,7 @@
 | RBAC | 3 أدوار | 2 | ✅ |
 | CRUD | الدكتور: الامتحانات والأسئلة · الأدمن: اليوزرز | 3 | ✅ |
 | Search | الامتحانات والطلاب | 3 | ✅ |
-| Secure file upload & download | الـ PDFs | 4 | ☐ |
+| Secure file upload & download | الـ PDFs | 4 | ✅ |
 | Sensitive data protection | bcrypt + تشفير الأسئلة + HTTPS | 1، 5 | ◐ |
 | Secure API endpoints | autosave · timer · search | 3 | ✅ |
 | Security event logging | جدول `security_log` + صفحة الأدمن | 1، 3 | ✅ |
