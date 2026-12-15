@@ -1,0 +1,7 @@
+<h3 class="h-small">Course handouts</h3>
+<div class="list">
+  {% for h in handouts %}
+  <div class="list-row two-col"><span class="mono">{{ h }}</span>
+    <a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('lab.c7_download', file=h) }}">Download</a></div>
+  {% endfor %}
+</div>

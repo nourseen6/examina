@@ -1,0 +1,7 @@
+<h3 class="h-small">Grade board · Sara (fictional) · mark {{ base_mark }} / 100</h3>
+<form method="post" action="{{ url_for('lab.c4_bonus') }}" class="toolbar">
+  <input class="input" name="bonus" type="number" max="10" min="0" value="5" aria-label="Bonus marks">
+  <button class="btn btn-primary btn-square" type="submit">Add bonus</button>
+</form>
+{% if bonus_error %}<div class="form-alert mt-10" role="alert">{{ bonus_error }}</div>{% endif %}
+{% if new_mark is defined %}<p class="muted mt-10">Bonus entered: <span class="mono">{{ bonus_in }}</span> · stored as int8: <span class="mono">{{ bonus_stored }}</span> · new mark: <b>{{ new_mark }} / 100</b></p>{% endif %}

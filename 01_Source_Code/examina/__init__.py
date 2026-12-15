@@ -15,7 +15,7 @@ from .config import build_config
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
-def create_app(testing: bool = False, instance_path: Path | None = None) -> Flask:
+def create_app(testing: bool = False, instance_path: Path | None = None, lab: bool = False) -> Flask:
     instance_path = Path(instance_path or PROJECT_ROOT / "instance")
     app = Flask(__name__, instance_path=str(instance_path), instance_relative_config=False)
     app.config.update(build_config(instance_path, testing=testing))
@@ -42,6 +42,12 @@ def create_app(testing: bool = False, instance_path: Path | None = None) -> Flas
     app.add_template_filter(exams.show_local, "local")
     app.add_template_filter(lambda utc: max(0, int((exams.parse_utc(utc) - exams.utc_now()).total_seconds())),
                             "seconds_until")
+
+    # The Security Lab is intentionally vulnerable: registered only when asked for.
+    app.config["LAB_ENABLED"] = lab
+    if lab:
+        from . import lab as security_lab
+        security_lab.init_app(app)
 
     return app
 

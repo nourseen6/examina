@@ -1,0 +1,13 @@
+<h3 class="h-small">Student directory</h3>
+<form method="get" action="{{ url_for('lab.c8_search') }}" class="search" role="search">
+  <svg class="ico"><use href="#i-search"/></svg>
+  <input class="input" name="q" value="{{ q or '' }}" placeholder="Search by name" aria-label="Search students">
+</form>
+{% if searched %}
+  {# SEEDED-L8-02: reflected without escaping #}
+  <p class="muted mt-14">Results for {{ q | safe }}</p>
+  {% if sql_error %}<div class="form-alert" role="alert">Database error: {{ sql_error }}</div>{% endif %}
+  <table class="table"><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody>
+  {% for r in rows %}<tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td></tr>{% endfor %}
+  </tbody></table>
+{% endif %}

@@ -1,0 +1,26 @@
+{% extends "lab/layout.html" %}
+{% block title %}Security Lab · eXamina{% endblock %}
+{% block lab %}
+<section class="banner">
+  <div class="ribbon" aria-hidden="true"></div>
+  <div>
+    <span class="eyebrow">Capture the flag</span>
+    <h1>eXamina Security Lab</h1>
+    <p>Six small versions of eXamina features, each with one mistake from a CSS404 lecture. Break it, find the flag <span class="mono">EXAMINA{…}</span>, submit it, then read what happened and how the real app blocks it.</p>
+  </div>
+  <div class="banner-side">
+    <div class="mini-stat"><b>{{ done | length }} / {{ items | length }}</b><span>Solved</span></div>
+  </div>
+</section>
+<div class="grid g-3">
+  {% for c in items %}
+  <a class="card lab-card {{ 'solved' if c.slug in done }}" href="{{ url_for('lab.challenge', slug=c.slug) }}">
+    <div class="toolbar"><span class="chip">Lecture {{ c.lecture }}</span><span class="chip {{ 'green' if c.difficulty == 'Easy' else 'amber' if c.difficulty == 'Medium' else 'red' }}">{{ c.difficulty }}</span>
+      {% if c.slug in done %}<span class="chip green">✓ Solved</span>{% endif %}</div>
+    <h3 class="mt-14">{{ c.title }}</h3>
+    <p class="muted fs-13">{{ c.goal }}</p>
+    <span class="faint fs-12 mono">{{ c.cwe }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

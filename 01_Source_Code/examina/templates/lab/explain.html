@@ -1,0 +1,15 @@
+{% extends "lab/layout.html" %}
+{% block title %}What happened? · {{ c.title }}{% endblock %}
+{% block lab %}
+<section class="card">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-sparkle"/></svg> What happened? · {{ c.title }}</h3>
+    <span class="chip">{{ c.cwe }}</span></div>
+  <p><b>Root cause.</b> {{ c.root_cause }}</p>
+  <div class="grid g-2 mt-14">
+    <div><span class="chip red">Vulnerable (the lab)</span><pre class="code-block mt-10">{{ c.vulnerable }}</pre></div>
+    <div><span class="chip green">Secure (real eXamina)</span><pre class="code-block mt-10">{{ c.secure }}</pre></div>
+  </div>
+  <p class="mt-14"><b>How eXamina blocks it.</b> {{ c.blocked_by }}</p>
+  <a class="btn btn-primary btn-square mt-14" href="{{ url_for('lab.index') }}">Next challenge</a>
+</section>
+{% endblock %}

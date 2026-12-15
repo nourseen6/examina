@@ -622,3 +622,13 @@ button.option { width: 100%; text-align: left; color: inherit; font: inherit; }
 textarea.input { height: auto; padding-top: 12px; resize: vertical; }
 select.input { appearance: auto; }
 .toolbar form { display: inline; }
+
+/* ---------- Security Lab ---------- */
+.lab-banner { display: flex; gap: 14px; align-items: flex-start; padding: 14px 18px; border-radius: 14px; margin-bottom: 18px;
+  background: rgba(239, 68, 68, .14); border: 1px solid rgba(239, 68, 68, .55); color: #fecaca; }
+.lab-banner b { display: block; color: #fff; }
+.lab-banner span { font-size: 13px; }
+.lab-card { display: block; color: inherit; text-decoration: none; }
+.lab-card.solved { border-color: rgba(34, 197, 94, .45); }
+pre.code-block { white-space: pre-wrap; word-break: break-word; }
+details summary { cursor: pointer; }

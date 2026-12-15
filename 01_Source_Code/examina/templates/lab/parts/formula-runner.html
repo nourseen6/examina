@@ -1,0 +1,6 @@
+<h3 class="h-small">Scale the marks · example mark = 80</h3>
+<form method="post" action="{{ url_for('lab.c9_run') }}" class="toolbar">
+  <input class="input mono grow" name="formula" value="{{ formula or 'mark * 1.1' }}" aria-label="Formula">
+  <button class="btn btn-primary btn-square" type="submit">Run</button>
+</form>
+{% if formula_result is defined %}<p class="muted mt-10">Result: <span class="mono">{{ formula_result }}</span></p>{% endif %}

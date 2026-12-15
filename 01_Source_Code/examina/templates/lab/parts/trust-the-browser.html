@@ -1,0 +1,14 @@
+<h3 class="h-small">Lab sign-up</h3>
+<form method="post" action="{{ url_for('lab.c3_signup') }}" class="form-narrow">
+  <div class="field"><label for="uni_id">University ID (8 digits)</label>
+    <input class="input" id="uni_id" name="uni_id" required pattern="[0-9]{8}" maxlength="8"></div>
+  <div class="field"><label for="name">Full name</label>
+    <input class="input" id="name" name="name" required maxlength="60"></div>
+  <div class="field"><label for="role">Role</label>
+    {# SEEDED-L3-01: the lock is only in the browser #}
+    <select class="input" id="role" name="role" disabled><option value="student" selected>Student</option><option value="instructor">Instructor</option></select>
+    <input type="hidden" name="role" value="student"></div>
+  <button class="btn btn-primary btn-square" type="submit">Create lab account</button>
+</form>
+{% if created_role %}<p class="muted mt-10">Account created with role <b>{{ created_role }}</b>.</p>{% endif %}
+{% if accounts %}<p class="faint fs-12 mt-10">Latest lab accounts: {% for a in accounts %}{{ a.name }} ({{ a.role }}){{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}

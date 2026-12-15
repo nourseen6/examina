@@ -2,6 +2,8 @@
 
     python run.py           start the server (creates the database on first run)
     python run.py --reset   wipe the database and reload the fictional demo data
+    python run.py --lab     also open the eXamina Security Lab (intentionally vulnerable,
+                            localhost only) at https://localhost:8443/lab/
 """
 import sys
 from pathlib import Path
@@ -15,13 +17,18 @@ HOST, PORT = "127.0.0.1", 8443  # Localhost only: never exposed to the network.
 
 
 def main() -> None:
-    app = create_app()
+    lab = "--lab" in sys.argv
+    app = create_app(lab=lab)
     reset = "--reset" in sys.argv
     if reset or not Path(app.config["DATABASE"]).exists():
         with app.app_context():
             init_db()
             seed()
         print("Database ready with fictional demo data.")
+    if lab:
+        from examina.lab import init_lab
+        init_lab(app, reset=reset)
+        print("!! Security Lab ON (intentionally vulnerable, localhost only): https://localhost:8443/lab/")
 
     cert, key = ensure_local_cert(app.config["CERT_DIR"])
     print(f"eXamina running on https://localhost:{PORT}")
