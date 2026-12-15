@@ -22,6 +22,7 @@ ROOT = SOURCE.parent.parent
 DOCUMENTS = {
     "technical-report.md": "04_Documents/Technical-Report.pdf",
     "security-testing-report.md": "04_Documents/Security-Testing-Report.pdf",
+    "group-contributions.md": "04_Documents/Group-Contributions.pdf",
     "threat-model.md": "03_Security/Threat-Model.pdf",
     "input-sources.md": "03_Security/Input-Sources.pdf",
 }
