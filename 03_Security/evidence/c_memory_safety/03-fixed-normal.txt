@@ -1,0 +1,5 @@
+$ ./03_question_lookup_fixed_asan 1 20
+
+question 1: What does a unique s
+
+exit code: 0

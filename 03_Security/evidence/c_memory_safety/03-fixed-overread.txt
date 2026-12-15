@@ -1,0 +1,5 @@
+$ ./03_question_lookup_fixed_asan 1 200
+
+rejected: length 200 is more than the question has (40)
+
+exit code: 1

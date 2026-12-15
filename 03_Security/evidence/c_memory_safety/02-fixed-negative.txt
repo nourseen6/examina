@@ -1,0 +1,5 @@
+$ ./02_answer_import_fixed_asan -1
+
+rejected: count must be a whole number from 1 to 1000000
+
+exit code: 1

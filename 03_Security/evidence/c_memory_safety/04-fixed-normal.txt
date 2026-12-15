@@ -1,0 +1,9 @@
+$ ./04_session_logout_fixed_asan login sara whoami logout whoami grade
+
+signed in as sara
+you are sara (role 1)
+signed out
+not signed in
+refused: staff only
+
+exit code: 0

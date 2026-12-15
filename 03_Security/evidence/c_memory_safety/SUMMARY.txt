@@ -1,0 +1,21 @@
+C memory-safety exercises, 2026-12-15 20:57:44 UTC
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+
+PASS 01-vuln-attack-asan                  expected asan     exit 1
+PASS 01-vuln-attack-hardened              expected aborted  exit 134
+PASS 01-fixed-normal                      expected ok       exit 0
+PASS 01-fixed-attack                      expected rejected exit 1
+PASS 02-vuln-attack-asan                  expected asan     exit 1
+PASS 02-fixed-normal                      expected ok       exit 0
+PASS 02-fixed-attack                      expected rejected exit 1
+PASS 02-fixed-negative                    expected rejected exit 1
+PASS 03-vuln-overread-asan                expected asan     exit 1
+PASS 03-vuln-negative-asan                expected asan     exit 1
+PASS 03-vuln-overread-plain               expected ok       exit 0
+PASS 03-fixed-normal                      expected ok       exit 0
+PASS 03-fixed-overread                    expected rejected exit 1
+PASS 03-fixed-negative                    expected rejected exit 1
+PASS 04-vuln-uaf-asan                     expected asan     exit 1
+PASS 04-fixed-normal                      expected ok       exit 0
+
+passed 16, failed 0

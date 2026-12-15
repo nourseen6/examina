@@ -1,0 +1,5 @@
+$ ./03_question_lookup_fixed_asan -1 10
+
+rejected: question -1 does not exist
+
+exit code: 1

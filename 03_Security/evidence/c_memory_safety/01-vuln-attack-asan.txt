@@ -1,0 +1,54 @@
+$ ./01_receipt_label_vuln_asan AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+=================================================================
+==721==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7d16ecc00060 at pc 0x7d16ef80f260 bp 0x7ffe77c8d080 sp 0x7ffe77c8c828
+WRITE of size 101 at 0x7d16ecc00060 thread T0
+    #0 0x7d16ef80f25f in strcat ../../../../src/libsanitizer/asan/asan_interceptors.cpp:515
+    #1 0x6127474f34e5 in print_receipt /repo/01_Source_Code/c_memory_safety/01_receipt_label.c:39
+    #2 0x6127474f34e5 in main /repo/01_Source_Code/c_memory_safety/01_receipt_label.c:52
+    #3 0x7d16eef1b1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #4 0x7d16eef1b28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 36332baa6d9a6dea0fc8a69c4fabb902da2741ed)
+    #5 0x6127474f3224 in _start (/repo/01_Source_Code/c_memory_safety/build/01_receipt_label_vuln_asan+0x1224) (BuildId: cc5ef127be6c8c975764fb31986e3796774fbacc)
+
+Address 0x7d16ecc00060 is located in stack of thread T0 at offset 96 in frame
+    #0 0x6127474f32f8 in main /repo/01_Source_Code/c_memory_safety/01_receipt_label.c:47
+
+  This frame has 1 object(s):
+    [48, 96) 'line' (line 24) <== Memory access at offset 96 overflows this variable
+HINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork
+      (longjmp and C++ exceptions *are* supported)
+SUMMARY: AddressSanitizer: stack-buffer-overflow ../../../../src/libsanitizer/asan/asan_interceptors.cpp:515 in strcat
+Shadow bytes around the buggy address:
+  0x7d16ecbffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7d16ecbffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7d16ecbffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7d16ecbfff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7d16ecbfff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7d16ecc00000: f1 f1 f1 f1 f1 f1 00 00 00 00 00 00[f3]f3 f3 f3
+  0x7d16ecc00080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7d16ecc00100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7d16ecc00180: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7d16ecc00200: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7d16ecc00280: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==721==ABORTING
+
+exit code: 1

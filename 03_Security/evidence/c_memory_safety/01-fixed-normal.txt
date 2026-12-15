@@ -1,0 +1,5 @@
+$ ./01_receipt_label_fixed_asan Sara Ahmed
+
+Receipt for Sara Ahmed
+
+exit code: 0

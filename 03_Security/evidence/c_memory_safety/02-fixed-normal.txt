@@ -1,0 +1,5 @@
+$ ./02_answer_import_fixed_asan 3
+
+imported 3 answers into 48 bytes
+
+exit code: 0
