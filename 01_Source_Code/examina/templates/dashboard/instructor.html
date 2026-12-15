@@ -1,0 +1,33 @@
+{% extends "app.html" %}
+{% block title %}Instructor dashboard · eXamina{% endblock %}
+{% block page %}
+<section class="banner">
+  <div class="ribbon" aria-hidden="true"></div>
+  <div>
+    <span class="eyebrow">Instructor</span>
+    <h1>Welcome, {{ g.user.full_name }}</h1>
+    <p>Your exams and their questions. Only you and the admin can see this page.</p>
+  </div>
+  <div class="banner-side">
+    <div class="mini-stat"><b>{{ exams | length }}</b><span>Exams</span></div>
+    <div class="mini-stat"><b>{{ exams | sum(attribute='questions') }}</b><span>Questions</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-book"/></svg> My exams</h3></div>
+  {% if exams %}
+  <table class="table">
+    <thead><tr><th>Course</th><th>Exam</th><th>Starts (UTC)</th><th>Duration</th><th>Questions</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for e in exams %}
+      <tr><td>{{ e.code }}</td><td>{{ e.title }}</td><td>{{ e.starts_at[:16] }}</td><td>{{ e.duration_min }} min</td><td>{{ e.questions }}</td>
+          <td><span class="chip">{{ e.status | replace('_', ' ') | capitalize }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">You have no exams yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

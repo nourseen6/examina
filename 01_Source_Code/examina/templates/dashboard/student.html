@@ -1,0 +1,32 @@
+{% extends "app.html" %}
+{% block title %}Student dashboard · eXamina{% endblock %}
+{% block page %}
+<section class="banner">
+  <div class="ribbon" aria-hidden="true"></div>
+  <div>
+    <span class="eyebrow">Student</span>
+    <h1>Welcome, {{ g.user.full_name.split()[0] }}</h1>
+    <p>Your exams for this term. Each one opens only at its start time.</p>
+  </div>
+  <div class="banner-side">
+    <div class="mini-stat"><b>{{ exams | length }}</b><span>Exams this term</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-calendar"/></svg> My exams</h3></div>
+  {% if exams %}
+  <table class="table">
+    <thead><tr><th>Course</th><th>Exam</th><th>Starts (UTC)</th><th>Duration</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for e in exams %}
+      <tr><td>{{ e.code }} · {{ e.course }}</td><td>{{ e.title }}</td><td>{{ e.starts_at[:16] }}</td><td>{{ e.duration_min }} min</td>
+          <td><span class="chip {{ 'green' if e.status == 'results_out' else 'blue' }}">{{ 'Results out' if e.status == 'results_out' else 'Scheduled' }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No exams yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -8,9 +8,8 @@ All demo accounts share DEMO_PASSWORD below. It exists only for local demos.
 """
 from datetime import datetime, timedelta, timezone
 
-import bcrypt
-
 from .db import get_db
+from .passwords import hash_password
 
 DEMO_PASSWORD = "Examina-Demo-2026"
 
@@ -73,7 +72,7 @@ def seed() -> None:
     user_ids = {}
     for uni_id, name, email, role in USERS:
         # A fresh salt per user: same password, different stored hash (Lecture 6).
-        pw_hash = bcrypt.hashpw(DEMO_PASSWORD.encode(), bcrypt.gensalt(rounds=12)).decode()
+        pw_hash = hash_password(DEMO_PASSWORD)
         cur = conn.execute(
             "INSERT INTO users (university_id, full_name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)",
             (uni_id, name, email, pw_hash, role),

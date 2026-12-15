@@ -1,0 +1,32 @@
+{% extends "app.html" %}
+{% block title %}Admin dashboard · eXamina{% endblock %}
+{% block page %}
+<section class="banner">
+  <div class="ribbon" aria-hidden="true"></div>
+  <div>
+    <span class="eyebrow">Admin</span>
+    <h1>Security overview</h1>
+    <p>Who is using eXamina, and every security event, newest first. The log can only grow: nobody can edit or delete it.</p>
+  </div>
+  <div class="banner-side">
+    <div class="mini-stat"><b>{{ counts.students }}</b><span>Students</span></div>
+    <div class="mini-stat"><b>{{ counts.instructors }}</b><span>Instructors</span></div>
+    <div class="mini-stat"><b>{{ counts.sessions }}</b><span>Active sessions</span></div>
+    <div class="mini-stat"><b>{{ counts.alerts }}</b><span>Warnings logged</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-server"/></svg> Security log (latest 30)</h3></div>
+  <table class="table log">
+    <thead><tr><th>Time (UTC)</th><th>Event</th><th>Level</th><th>Account</th><th>IP</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for ev in events %}
+      <tr><td>{{ ev.created_at }}</td><td>{{ ev.event }}</td>
+          <td><span class="chip {{ 'red' if ev.severity == 'critical' else 'amber' if ev.severity == 'warning' else '' }}">{{ ev.severity }}</span></td>
+          <td>{{ ev.email or '-' }}</td><td>{{ ev.ip or '-' }}</td><td>{{ ev.detail or '' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

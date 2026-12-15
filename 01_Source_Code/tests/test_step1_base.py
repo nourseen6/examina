@@ -67,9 +67,11 @@ def test_TL4_01_database_rejects_out_of_range_values(db, sql, params):
 
 # ---------- Lecture 6: passwords and secrets ----------
 
-def test_TL6_01_passwords_are_bcrypt_with_unique_salts(db):
+def test_TL6_01_passwords_are_bcrypt_with_unique_salts(app, db):
+    # The work factor follows the config: 12 in the real app (checked in TL6_05), 4 in tests for speed.
+    prefix = f"$2b${app.config['BCRYPT_ROUNDS']:02d}$"
     hashes = [r["password_hash"] for r in db.execute("SELECT password_hash FROM users")]
-    assert all(h.startswith("$2b$12$") for h in hashes)
+    assert all(h.startswith(prefix) for h in hashes)
     assert len(set(hashes)) == len(hashes), "same password must give different hashes"
 
 

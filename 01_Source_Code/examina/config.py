@@ -39,8 +39,27 @@ def build_config(instance_path: Path, testing: bool = False) -> dict:
         "DEBUG": False,
         "PROPAGATE_EXCEPTIONS": False,
         "TESTING": testing,
-        # Lecture 6: session cookies (fully used from Step 2).
+        # Lecture 6: session cookies. Flask's own cookie gets the same flags,
+        # even though eXamina keeps the real session on the server (auth.py).
         "SESSION_COOKIE_SECURE": True,
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
+        # __Host- prefix: the browser accepts this cookie only over HTTPS, for this
+        # exact host and path "/", so a subdomain cannot plant or overwrite it.
+        "AUTH_COOKIE_NAME": "__Host-examina_session",
+        "SESSION_IDLE_MINUTES": 30,        # signed out after 30 minutes without activity
+        "SESSION_MAX_HOURS": 8,            # and after 8 hours in any case
+        "MFA_PENDING_MINUTES": 5,          # time allowed to type the 2FA code
+        # Lecture 6: brute force. Lockout per account, rate limit per IP.
+        "LOCKOUT_THRESHOLD": 5,
+        "LOCKOUT_MINUTES": 15,
+        "LOGIN_RATE_LIMIT": "10 per minute",
+        "SIGNUP_RATE_LIMIT": "5 per minute",
+        "RATELIMIT_STORAGE_URI": "memory://",
+        # Lecture 6: bcrypt work factor. 12 = about 0.25 s per guess for an attacker.
+        # Tests use 4 only to run fast; a test checks the real app uses 12.
+        "BCRYPT_ROUNDS": 4 if testing else 12,
+        # Lecture 6: key management. Data keys live here, never in code or git.
+        "KEY_DIR": str(instance_path / "keys"),
+        "DATA_KEY_VERSION": "v1",
     }

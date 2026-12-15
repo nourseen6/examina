@@ -1,0 +1,26 @@
+{% extends "auth/layout.html" %}
+{% block title %}Set up two-step verification · eXamina{% endblock %}
+{% block card %}
+<span class="chip blue"><svg class="ico ico-14"><use href="#i-key"/></svg> One-time setup</span>
+<h1>Protect your staff account</h1>
+<p class="muted">Staff accounts need a second step. Scan this code with Google Authenticator or Microsoft Authenticator, then type the 6-digit code it shows.</p>
+
+<div class="qr-box mt-22">
+  <img src="{{ url_for('auth.mfa_qr') }}" alt="QR code for your authenticator app" width="200" height="200">
+</div>
+<p class="faint small-note text-center mt-14">Can't scan? Enter this key in the app:<br><code class="manual-key">{{ manual_key }}</code></p>
+
+<form class="mt-22" method="post" action="{{ url_for('auth.mfa_setup') }}">
+  <div class="field">
+    <label for="code">Code from the app</label>
+    <input class="input input-code" id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
+           required maxlength="7" pattern="[0-9 ]{6,7}" placeholder="123456">
+  </div>
+  <button class="btn btn-primary btn-block btn-tall" type="submit">Turn on and continue <svg class="ico"><use href="#i-arrow"/></svg></button>
+</form>
+
+<div class="secure-note">
+  <svg class="ico ico-16 mt-2"><use href="#i-lock"/></svg>
+  <span>The key is stored encrypted (AES-256-GCM). This page expires after 5 minutes.</span>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "auth/layout.html" %}
+{% block title %}Create your account · eXamina{% endblock %}
+{% block side %}
+<div class="role-doors">
+  <span class="eyebrow">One door, three roles</span>
+  <h2 class="display doors-title">You don't pick your role.<br>The university does.</h2>
+  <div class="door">
+    <span class="door-num">01</span>
+    <div><b>Students</b><p>Sign up here with your university ID and @rst.edu.eg email.</p></div>
+    <span class="chip blue">Self sign-up</span>
+  </div>
+  <div class="door">
+    <span class="door-num">02</span>
+    <div><b>Instructors</b><p>Created by the faculty admin. Two-step verification is required.</p></div>
+    <span class="chip">By the admin</span>
+  </div>
+  <div class="door">
+    <span class="door-num">03</span>
+    <div><b>Admins</b><p>A small number of faculty staff. Two-step verification is required.</p></div>
+    <span class="chip">By the admin</span>
+  </div>
+</div>
+{% endblock %}
+{% block card %}
+<span class="chip blue"><svg class="ico ico-14"><use href="#i-cap"/></svg> Student account</span>
+<h1>Create your account</h1>
+<p class="muted">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+
+<form class="mt-26" method="post" action="{{ url_for('auth.signup') }}">
+  <div class="form-row">
+    <div class="field">
+      <label for="university_id">University ID</label>
+      <input class="input" id="university_id" name="university_id" inputmode="numeric" required
+             maxlength="8" pattern="[0-9]{8}" title="Exactly 8 digits" placeholder="20230145" value="{{ form.university_id }}">
+    </div>
+    <div class="field">
+      <label for="full_name">Full name</label>
+      <input class="input" id="full_name" name="full_name" required minlength="2" maxlength="60"
+             placeholder="Sara Ahmed" value="{{ form.full_name }}">
+    </div>
+  </div>
+  <div class="field">
+    <label for="email">University email</label>
+    <input class="input" id="email" name="email" type="email" required maxlength="80"
+           pattern="[A-Za-z0-9._\-]{2,40}@rst\.edu\.eg" title="Your @rst.edu.eg email"
+           placeholder="name@rst.edu.eg" value="{{ form.email }}">
+  </div>
+  <div class="field">
+    <label for="password">Password <span class="faint" data-strength-label>12+ characters</span></label>
+    <input class="input" id="password" name="password" type="password" autocomplete="new-password" required
+           minlength="12" maxlength="64" placeholder="At least 12 characters" data-strength>
+    <div class="strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <label class="check"><input type="checkbox" name="agree" value="yes" required> I agree to the exam integrity rules</label>
+  <button class="btn btn-primary btn-block btn-tall mt-14" type="submit">Create student account <svg class="ico"><use href="#i-arrow"/></svg></button>
+</form>
+
+<div class="secure-note">
+  <svg class="ico ico-16 mt-2"><use href="#i-shield"/></svg>
+  <span>There is no "role" field on purpose. Roles are set on the server, so nobody can register as an instructor or admin.</span>
+</div>
+{% endblock %}

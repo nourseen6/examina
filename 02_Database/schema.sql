@@ -8,6 +8,8 @@
 PRAGMA foreign_keys = ON;
 
 DROP TABLE IF EXISTS security_log;
+DROP TABLE IF EXISTS login_throttle;
+DROP TABLE IF EXISTS sessions;
 DROP TABLE IF EXISTS files;
 DROP TABLE IF EXISTS answers;
 DROP TABLE IF EXISTS attempts;
@@ -25,11 +27,36 @@ CREATE TABLE users (
     email           TEXT NOT NULL UNIQUE CHECK (length(email) <= 80 AND email LIKE '%@rst.edu.eg'),
     password_hash   TEXT NOT NULL,                       -- bcrypt hash, includes its own salt
     role            TEXT NOT NULL CHECK (role IN ('student', 'instructor', 'admin')),
-    totp_secret     TEXT,                                -- encrypted (Step 2), staff only
+    totp_secret     TEXT,                                -- AES-GCM encrypted, staff only (Lecture 6)
+    mfa_enabled     INTEGER NOT NULL DEFAULT 0 CHECK (mfa_enabled IN (0, 1)),
+    totp_last_step  INTEGER NOT NULL DEFAULT 0,          -- last accepted code window: blocks replay
     is_active       INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
-    failed_logins   INTEGER NOT NULL DEFAULT 0 CHECK (failed_logins BETWEEN 0 AND 1000),
-    locked_until    TEXT,
+    last_login_at   TEXT,
     created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Server-side sessions (Lecture 6). The browser cookie holds only a random
+-- token; this table stores its SHA-256, so a stolen copy of the database
+-- cannot be replayed as a live session. Logout deletes the row: the session
+-- ends on the server, not just in the browser.
+CREATE TABLE sessions (
+    token_hash      TEXT PRIMARY KEY CHECK (length(token_hash) = 64),
+    user_id         INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    stage           TEXT NOT NULL CHECK (stage IN ('mfa', 'mfa_setup', 'full')),
+    pending_secret  TEXT,                                -- encrypted, only during 2FA setup
+    created_at      TEXT NOT NULL,
+    last_seen       TEXT NOT NULL,
+    expires_at      TEXT NOT NULL,                       -- absolute limit
+    ip              TEXT
+);
+
+-- Failed sign-in counter per account, or per unknown name typed in. The
+-- lockout behaves the same for real and made-up accounts, so it does not
+-- reveal which accounts exist (Lecture 6: brute force, user enumeration).
+CREATE TABLE login_throttle (
+    key             TEXT PRIMARY KEY CHECK (length(key) <= 100),
+    failures        INTEGER NOT NULL DEFAULT 0 CHECK (failures BETWEEN 0 AND 1000),
+    locked_until    TEXT
 );
 
 CREATE TABLE courses (
@@ -122,6 +149,7 @@ CREATE TABLE security_log (
 CREATE INDEX idx_exams_course ON exams(course_id);
 CREATE INDEX idx_attempts_student ON attempts(student_id);
 CREATE INDEX idx_log_created ON security_log(created_at);
+CREATE INDEX idx_sessions_user ON sessions(user_id);
 
 -- The log only grows: block edits and deletes at the database level too.
 CREATE TRIGGER security_log_no_update BEFORE UPDATE ON security_log

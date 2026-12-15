@@ -576,3 +576,27 @@ p { margin: 0; }
 .error-card h1 { font-size: 28px; margin: 14px 0 10px; }
 .error-card .ref { margin-top: 18px; font-family: var(--mono); font-size: 13px; color: var(--text-3); }
 .error-card .actions { margin-top: 26px; display: flex; gap: 10px; justify-content: center; }
+.mt-2 { margin-top: 2px; }
+.mt-10 { margin-top: 10px; }
+.mt-26 { margin-top: 26px; }
+.mt-28 { margin-top: 28px; }
+.ico-14 { width: 14px; height: 14px; }
+.ico-16 { width: 16px; height: 16px; }
+.btn-tall { height: 50px; margin-top: 6px; }
+.small-note { font-size: 13.5px; }
+.doors-title { font-size: 30px; margin: 12px 0 18px; }
+.crest-sm { width: 34px; height: 34px; }
+
+/* ---- Step 2: accounts ---- */
+.form-alert, .form-notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; margin-bottom: 18px; }
+.form-alert { background: var(--red-soft); color: #FFC9C4; border: 1px solid rgba(242,102,92,.4); }
+.form-notice { background: var(--green-soft); color: #BFF3DD; border: 1px solid rgba(60,203,148,.35); }
+.form-alert ul { margin: 0; padding-left: 16px; }
+.form-alert .ico, .form-notice .ico { flex: none; margin-top: 2px; }
+.input-code { font: 600 24px var(--mono); letter-spacing: .4em; text-align: center; height: 58px; }
+.qr-box { display: grid; place-items: center; padding: 16px; border-radius: 16px; background: #fff; width: 232px; margin-left: auto; margin-right: auto; }
+.qr-box img { display: block; width: 200px; height: 200px; }
+.manual-key { display: inline-block; margin-top: 6px; font: 500 13px var(--mono); letter-spacing: .06em; color: var(--text); word-break: break-all; }
+.side-button { width: 100%; border: 0; background: transparent; font: inherit; cursor: pointer; text-align: left; }
+.table.log td { font-size: 12.5px; }
+.form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }

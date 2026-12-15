@@ -1,0 +1,28 @@
+{% extends "root.html" %}
+{% block body %}
+<main class="auth">
+  <section class="auth-photo">
+    <div class="ribbon" aria-hidden="true"></div>
+    <a class="brand" href="{{ url_for('public.index') }}">
+      <span class="crest"><img src="{{ url_for('static', filename='img/rst-university-logo.jpg') }}" alt="RST"></span>
+      <span class="divider"></span>
+      <span class="wordmark" data-wordmark>eXamina</span>
+    </a>
+    {% block side %}
+    <blockquote>
+      <p>"A grade is only as good as the trust behind it."</p>
+      <footer>Alryada University for Science and Technology · Secure examinations</footer>
+    </blockquote>
+    {% endblock %}
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      {% if error %}<div class="form-alert" role="alert"><svg class="ico ico-14"><use href="#i-alert"/></svg><span>{{ error }}</span></div>{% endif %}
+      {% if errors %}<div class="form-alert" role="alert"><svg class="ico ico-14"><use href="#i-alert"/></svg><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+      {% if notice %}<div class="form-notice" role="status"><svg class="ico ico-14"><use href="#i-check"/></svg><span>{{ notice }}</span></div>{% endif %}
+      {% block card %}{% endblock %}
+    </div>
+  </section>
+</main>
+{% endblock %}

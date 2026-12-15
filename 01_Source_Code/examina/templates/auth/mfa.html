@@ -1,0 +1,21 @@
+{% extends "auth/layout.html" %}
+{% block title %}Two-step verification · eXamina{% endblock %}
+{% block card %}
+<span class="chip blue"><svg class="ico ico-14"><use href="#i-fingerprint"/></svg> Step 2 of 2</span>
+<h1>Two-step verification</h1>
+<p class="muted">Your password was correct. Now enter the 6-digit code from your authenticator app.</p>
+
+<form class="mt-28" method="post" action="{{ url_for('auth.mfa') }}">
+  <div class="field">
+    <label for="code">Verification code</label>
+    <input class="input input-code" id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
+           required maxlength="7" pattern="[0-9 ]{6,7}" placeholder="123456" autofocus>
+  </div>
+  <button class="btn btn-primary btn-block btn-tall" type="submit">Verify and continue <svg class="ico"><use href="#i-arrow"/></svg></button>
+</form>
+
+<div class="secure-note">
+  <svg class="ico ico-16 mt-2"><use href="#i-clock"/></svg>
+  <span>A code works once and changes every 30 seconds. This step expires after 5 minutes.</span>
+</div>
+{% endblock %}

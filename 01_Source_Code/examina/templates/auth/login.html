@@ -1,0 +1,29 @@
+{% extends "auth/layout.html" %}
+{% block title %}Sign in · eXamina{% endblock %}
+{% block card %}
+<span class="chip blue"><svg class="ico ico-14"><use href="#i-shield"/></svg> Secure sign-in</span>
+<h1>Welcome back</h1>
+<p class="muted">One sign-in for everyone. eXamina opens the right view for your account.</p>
+
+{# Lecture 3: the browser checks length and shape only to help the user.
+   The server checks everything again and decides. #}
+<form class="mt-28" method="post" action="{{ url_for('auth.login') }}">
+  <div class="field">
+    <label for="identifier">University ID or email</label>
+    <input class="input" id="identifier" name="identifier" autocomplete="username" required
+           maxlength="64" placeholder="20230145 or name@rst.edu.eg" value="{{ identifier }}">
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input class="input" id="password" name="password" type="password" autocomplete="current-password"
+           required maxlength="128" placeholder="Your password">
+  </div>
+  <button class="btn btn-primary btn-block btn-tall" type="submit">Continue <svg class="ico"><use href="#i-arrow"/></svg></button>
+</form>
+
+<div class="secure-note">
+  <svg class="ico ico-16 mt-2"><use href="#i-lock"/></svg>
+  <span>Staff accounts also need a 6-digit code from an authenticator app. After 5 failed attempts, sign-in pauses for 15 minutes and the attempts are logged.</span>
+</div>
+<p class="muted small-note mt-22">New student? <a href="{{ url_for('auth.signup') }}">Create your account</a> · Staff accounts are created by the faculty admin.</p>
+{% endblock %}

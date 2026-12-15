@@ -37,10 +37,10 @@
 
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
-| Client + server validation | نفس القواعد في الـ HTML وعلى السيرفر، والسيرفر هو اللي بيقرر | 2، 3 | ☐ |
-| Allow lists | الـ ID: 8 أرقام بس · الإيميل: `@rst.edu.eg` بس · الاسم: حروف بس | 2 | ☐ |
+| Client + server validation | نفس القواعد في الـ HTML وعلى السيرفر، والسيرفر هو اللي بيقرر | 2، 3 | ◐ |
+| Allow lists | الـ ID: 8 أرقام بس · الإيميل: `@rst.edu.eg` بس · الاسم: حروف بس | 2 | ✅ |
 | Type, format, length, range | مدة الامتحان 5–180 · الدرجة 0–100 · الإجابة 1–4 | 3 | ☐ |
-| Reject malformed input | 400 + رسالة آمنة، من غير ما نرجّع كلام اليوزر | 2، 3 | ☐ |
+| Reject malformed input | 400 + رسالة آمنة، من غير ما نرجّع كلام اليوزر | 2، 3 | ◐ |
 | Secure exception handling | صفحة خطأ برقم مرجع، والتفاصيل في الـ log بس | 1 | ✅ |
 | Injection prevention | `?` في كل query | 1 | ✅ |
 | Defensive programming | timeout، وقواعد CHECK في الـ database كخط دفاع تاني | 1 | ✅ |
@@ -91,15 +91,15 @@
 
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
-| Secure registration & login | Sign up للطالب بس، والدور السيرفر بيحدده | 2 | ☐ |
-| Password policy | 12 حرف على الأقل + ليستة باسوردات مشهورة ممنوعة | 2 | ☐ |
+| Secure registration & login | Sign up للطالب بس، والدور السيرفر بيحدده | 2 | ✅ |
+| Password policy | 12 حرف على الأقل + ليستة باسوردات مشهورة ممنوعة | 2 | ✅ |
 | Hashing & salting | bcrypt، و salt مختلف لكل يوزر | 1 | ✅ |
-| MFA | كود Google Authenticator للدكتور والأدمن | 2 | ☐ |
-| RBAC | كل صفحة بتشيك على الدور في السيرفر | 2 | ☐ |
-| Secure sessions, expiry, logout | session جديدة مع كل login · 30 دقيقة · Logout بيلغيها | 2 | ☐ |
-| Rate limiting (brute force) | قفل 15 دقيقة بعد 5 محاولات غلط | 2 | ☐ |
-| Encryption of sensitive data | الأسئلة متشفرة بـ AES في الـ database | 5 | ☐ |
-| Key management | المفاتيح برا الكود وبرا GitHub + طريقة تغييرها مكتوبة | 1، 5 | ◐ |
+| MFA | كود Google Authenticator للدكتور والأدمن | 2 | ✅ |
+| RBAC | كل صفحة بتشيك على الدور في السيرفر | 2 | ✅ |
+| Secure sessions, expiry, logout | session جديدة مع كل login · 30 دقيقة · Logout بيلغيها | 2 | ✅ |
+| Rate limiting (brute force) | قفل 15 دقيقة بعد 5 محاولات غلط | 2 | ✅ |
+| Encryption of sensitive data | الأسئلة متشفرة بـ AES في الـ database | 5 | ◐ |
+| Key management | المفاتيح برا الكود وبرا GitHub + طريقة تغييرها مكتوبة | 1، 5 | ✅ |
 | HTTPS & secure cookies | شهادة محلية + `Secure` و `HttpOnly` و `SameSite` | 1 | ✅ |
 
 **Tests:** نفس الباسورد بيطلع hash مختلف · المحاولة السادسة مقفولة · طالب يفتح صفحة دكتور = 403 · الـ session بتتغير بعد الـ login · دكتور من غير الكود ميدخلش · الأسئلة في الـ database مش مقرية.
@@ -165,15 +165,15 @@
 | Browser UI | الصفحات من التصميم | 1 | ✅ |
 | Frontend + backend integration | Flask + APIs | 1، 3 | ◐ |
 | Database | SQLite | 1 | ✅ |
-| Registration & login | Sign up + Login | 2 | ☐ |
-| User & admin dashboards | صفحة الطالب والدكتور والأدمن | 2، 3 | ☐ |
-| RBAC | 3 أدوار | 2 | ☐ |
+| Registration & login | Sign up + Login | 2 | ✅ |
+| User & admin dashboards | صفحة الطالب والدكتور والأدمن | 2، 3 | ◐ |
+| RBAC | 3 أدوار | 2 | ✅ |
 | CRUD | الدكتور: الامتحانات والأسئلة · الأدمن: اليوزرز | 3 | ☐ |
 | Search | الامتحانات والطلاب | 3 | ☐ |
 | Secure file upload & download | الـ PDFs | 4 | ☐ |
 | Sensitive data protection | bcrypt + تشفير الأسئلة + HTTPS | 1، 5 | ◐ |
 | Secure API endpoints | autosave · timer · search | 3 | ☐ |
-| Security event logging | جدول `security_log` + صفحة الأدمن | 1، 3 | ◐ |
+| Security event logging | جدول `security_log` + صفحة الأدمن | 1، 3 | ✅ |
 | Error & exception handling | صفحات الخطأ برقم مرجع | 1 | ✅ |
 
 ---

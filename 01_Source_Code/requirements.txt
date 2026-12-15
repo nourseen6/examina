@@ -1,6 +1,9 @@
-# Step 1. Pinned with hashes in Step 5 (Lecture 9: dependency verification).
+# Pinned with hashes in Step 5 (Lecture 9: dependency verification).
 flask>=3.1
-bcrypt>=4.2
-cryptography>=44
+bcrypt>=4.2          # Step 1-2: password hashing (Lecture 6)
+cryptography>=44     # Step 1-2: HTTPS certificate, AES-256-GCM (Lecture 6)
+pyotp>=2.9           # Step 2: two-step verification codes (Lecture 6)
+qrcode>=8            # Step 2: QR code for the authenticator app
+flask-limiter>=3.8   # Step 2: rate limits per IP (Lectures 6, 8, 9)
 pytest>=8
-markdown>=3.7      # only for 04_Documents/_source/build_pdfs.py
+markdown>=3.7        # only for 04_Documents/_source/build_pdfs.py
