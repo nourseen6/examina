@@ -98,7 +98,7 @@
 | RBAC | كل صفحة بتشيك على الدور في السيرفر | 2 | ✅ |
 | Secure sessions, expiry, logout | session جديدة مع كل login · 30 دقيقة · Logout بيلغيها | 2 | ✅ |
 | Rate limiting (brute force) | قفل 15 دقيقة بعد 5 محاولات غلط | 2 | ✅ |
-| Encryption of sensitive data | الأسئلة متشفرة بـ AES في الـ database | 5 | ◐ |
+| Encryption of sensitive data | الأسئلة متشفرة بـ AES في الـ database | 5 | ✅ |
 | Key management | المفاتيح برا الكود وبرا GitHub + طريقة تغييرها مكتوبة | 1، 5 | ✅ |
 | HTTPS & secure cookies | شهادة محلية + `Secure` و `HttpOnly` و `SameSite` | 1 | ✅ |
 
@@ -129,11 +129,11 @@
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
 | Parameterized queries | `?` في كل query | 1 | ✅ |
-| OS command injection | مفيش shell خالص، ولو اتشغل برنامج يبقى بليستة arguments | 5 | ☐ |
+| OS command injection | مفيش shell خالص، ولو اتشغل برنامج يبقى بليستة arguments | 5 | ✅ |
 | XSS + context-aware encoding | Jinja2 بيـ escape لوحده، ومفيش فلتر `safe` على كلام يوزر | 3 | ✅ |
-| CSRF | token في كل form وكل POST | 5 | ☐ |
-| HTTP security headers | HSTS · X-Frame-Options · nosniff · Referrer-Policy | 5 | ☐ |
-| CSP | `script-src 'self'` من غير inline scripts | 5 | ☐ |
+| CSRF | token في كل form وكل POST | 5 | ✅ |
+| HTTP security headers | HSTS · X-Frame-Options · nosniff · Referrer-Policy | 5 | ✅ |
+| CSP | `script-src 'self'` من غير inline scripts | 5 | ✅ |
 | API authentication & authorization | كل API محتاج login والدور الصح | 3 | ✅ |
 | API rate limiting | 60 طلب في الدقيقة بالكتير | 3، 5 | ✅ |
 
@@ -145,8 +145,8 @@
 
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
-| Unauthorized code execution | مفيش `eval` ولا `pickle` على داتا يوزر | 5 | ☐ |
-| Safe parsing of untrusted data | حجم الـ JSON محدود · PDF فيه `/JavaScript` مرفوض | 4، 5 | ◐ |
+| Unauthorized code execution | مفيش `eval` ولا `pickle` على داتا يوزر | 5 | ✅ |
+| Safe parsing of untrusted data | حجم الـ JSON محدود · PDF فيه `/JavaScript` مرفوض | 4، 5 | ✅ |
 | Never execute uploaded files | الملفات بتنزل كـ attachment بس | 4 | ✅ |
 | Allocation & release of resources | كل ملف واتصال بيتقفل | 1 | ✅ |
 | Resource limits + DoS | 5 ميجا · rate limits · 50 نتيجة بحث بالكتير | 1، 5 | ◐ |
