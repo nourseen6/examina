@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/brand/examina-wordmark.svg" alt="eXamina" width="260">
+  <img src="05_Web_Design/brand/examina-wordmark.svg" alt="eXamina" width="260">
 </p>
 
 <p align="center"><b>Exams you can trust.</b><br>
@@ -7,7 +7,7 @@ Secure online examinations for universities: sealed papers, fair timing, provabl
 
 <p align="center">
   <img alt="status" src="https://img.shields.io/badge/status-in%20development-1E56C8">
-  <img alt="python" src="https://img.shields.io/badge/python-3.12-0B1F3A">
+  <img alt="python" src="https://img.shields.io/badge/python-3.12%2B-0B1F3A">
   <img alt="license" src="https://img.shields.io/badge/license-private-555">
 </p>
 
@@ -64,7 +64,7 @@ Most exam tools stop at "the student answered and got a mark". eXamina also answ
 | Uploaded files are safe | Type checks on the real file content (magic bytes), size and dimension limits, random storage names, storage outside the web root, never executed, integrity hash checked on every download |
 | The web layer is hardened | Parameterized queries only, context-aware output encoding, strict Content Security Policy, CSRF tokens, HSTS and anti-framing headers, schema-validated APIs |
 | The platform stays up at 9:00 sharp | Request size limits, rate limits, timeouts, pagination caps and bounded resource use |
-| The software itself is trustworthy | Hash-pinned dependencies, automated SAST, SCA, DAST and secret scanning on every change, non-root containers |
+| The software itself is trustworthy | Hash-pinned dependencies, automated SAST, SCA, DAST and secret scanning, and the app runs as a normal user with least privilege |
 
 ---
 
@@ -82,34 +82,57 @@ Integrity events are **evidence for the instructor, not automatic punishment**.
 
 ## Quick start
 
-> eXamina is in active development. These steps describe how the platform runs once released.
+Requires Python 3.12 or newer. Runs on your own machine only (`127.0.0.1`).
 
-```bash
+```powershell
 git clone https://github.com/nourseen6/examina.git
 cd examina
-cp .env.example .env          # set secrets and keys
-docker compose up --build     # app + PostgreSQL
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r 01_Source_Code\requirements.txt
+cd 01_Source_Code
+..\.venv\Scripts\python.exe run.py
 ```
 
-Then open `https://localhost:8443`. Demo accounts with fictional data are listed in `README.txt` inside each release.
+Then open `https://localhost:8443`. The first run creates the database with fictional demo data, a secret key and a local HTTPS certificate in `01_Source_Code/instance/` (never committed). Your browser warns about the self-signed certificate; that is expected on localhost.
+
+Run the tests:
+
+```powershell
+cd 01_Source_Code
+..\.venv\Scripts\python.exe -m pytest -q
+```
+
+---
+
+## Project layout
+
+| Folder | What is inside |
+|---|---|
+| `01_Source_Code/` | The Flask application (`examina/`), tests, `run.py`, `requirements.txt` |
+| `02_Database/` | `schema.sql`: every table and its safety rules |
+| `03_Security/` | Security plan, threat model, scan results before and after fixes, test evidence |
+| `04_Documents/` | All documents as PDF. Editable sources are in `04_Documents/_source/` |
+| `05_Web_Design/` | Clickable UI prototype and brand assets |
 
 ---
 
 ## Built with
 
-Python 3.12 · Flask · PostgreSQL · Docker · pytest · GitHub Actions (Bandit, Semgrep, pip-audit, gitleaks, OWASP ZAP)
+Python · Flask · Jinja2 · SQLite · bcrypt · cryptography · pytest · Bandit · pip-audit · OWASP ZAP
 
 ## Documentation
 
-- [Product requirements, draft v0.1 (PDF)](docs/03-product-requirements-draft.pdf)
-- [UI prototype](design/prototype/) · [Design direction](docs/04-design-direction.md)
-- [Project proposal](docs/02-project-proposal.md)
-- [Course requirements analysis](docs/01-course-requirements-analysis.md)
+- [Security plan and build steps (PDF)](03_Security/Security-Plan.pdf)
+- [Product requirements, draft v0.1 (PDF)](04_Documents/03-Product-Requirements-Draft.pdf)
+- [Project map: how every part works (PDF)](04_Documents/05-Project-Map.pdf)
+- [UI prototype](05_Web_Design/prototype/) · [Design direction (PDF)](04_Documents/04-Design-Direction.pdf)
+- [Project proposal (PDF)](04_Documents/02-Project-Proposal.pdf)
+- [Course requirements analysis (PDF)](04_Documents/01-Course-Requirements-Analysis.pdf)
 
 ---
 
 <p align="center">
-  <img src="assets/brand/rst-university-logo.jpg" alt="Alryada University for Science and Technology" width="56"><br>
+  <img src="05_Web_Design/brand/rst-university-logo.jpg" alt="Alryada University for Science and Technology" width="56"><br>
   <sub>Built by students of Alryada University for Science and Technology (RST) for CSS404 Secure Programming.<br>
   Not an official university system. All demo data and accounts are fictional.</sub>
 </p>

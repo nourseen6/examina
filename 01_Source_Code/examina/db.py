@@ -13,7 +13,7 @@ from pathlib import Path
 import click
 from flask import Flask, current_app, g
 
-SCHEMA_FILE = Path(__file__).resolve().parent.parent / "database" / "schema.sql"
+SCHEMA_FILE = Path(__file__).resolve().parents[2] / "02_Database" / "schema.sql"
 
 
 def get_db() -> sqlite3.Connection:

@@ -188,18 +188,7 @@ p { margin: 0; }
 .receipt .row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--line-strong); }
 .receipt .row:last-child { border-bottom: 0; }
 .receipt .k { color: var(--text-3); }
-.receipt .v { color: var(--text); text-align: right; word-break: break-word; }
-.receipt .v.code { font-family: var(--mono); letter-spacing: .02em; }
-.receipt-lead { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; font-size: 14px; color: var(--text); }
-.receipt-lead .ico { width: 16px; height: 16px; color: var(--green); flex: none; }
-.receipt-note { margin: 10px 0 0; font-size: 12.5px; color: var(--text-2); }
-.receipt .tech { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
-.receipt .tech summary { cursor: pointer; list-style: none; font-size: 12.5px; color: var(--sky, #8DB4FF); display: inline-flex; align-items: center; gap: 6px; }
-.receipt .tech summary::-webkit-details-marker { display: none; }
-.receipt .tech summary::before { content: "+"; display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1px solid currentColor; border-radius: 4px; font-size: 11px; line-height: 1; transition: transform .2s ease; }
-.receipt .tech[open] summary::before { content: "−"; }
-.receipt .tech .row:first-of-type { margin-top: 4px; }
-.receipt .tech .k, .receipt .tech .v { font-size: 12px; }
+.receipt .v { font-family: var(--mono); color: var(--text); text-align: right; word-break: break-all; }
 .seal { width: 64px; height: 64px; border-radius: 50%; border: 2px dashed rgba(141,180,255,.55); display: grid; place-items: center; }
 .seal > span { width: 48px; height: 48px; border-radius: 50%; background: var(--blue); display: grid; place-items: center; font-family: var(--display); font-size: 22px; color: #fff; }
 

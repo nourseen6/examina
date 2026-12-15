@@ -39,7 +39,7 @@
 
 ---
 
-### 2. الـ database (`database/schema.sql` و `examina/db.py`)
+### 2. الـ database (`02_Database/schema.sql` و `examina/db.py`)
 **عملنا إيه:** 9 جداول:
 
 | الجدول | فيه إيه |
@@ -64,13 +64,16 @@
 **ليه:** السيرفر هو اللي بيتأكد من كل input الأول (ده في Step 2 و 3). بس **لو حصل bug** وعدّى قيمة غلط، الـ database نفسها ترفضها. يعني **حيطتين بدل حيطة**، ودي اسمها **Defense in depth**. **(محاضرة 3 و 4، والمبدأ من محاضرة 1 و 2)**
 
 **وفي `db.py` 3 حاجات:**
-1. **كل query بتستخدم `?`**، يعني مفيش أي كلام من اليوزر بيتلزق جوه جملة الـ SQL. **(محاضرة 8: SQL injection)**
-   ```python
-   query("SELECT * FROM users WHERE email = ?", (email,))   # ✅ آمن
-   # "SELECT * FROM users WHERE email = '" + email + "'"    # ❌ ده اللي بيعمل SQL injection
-   ```
+1. **كل query بتستخدم `?`**، يعني مفيش أي كلام من اليوزر بيتلزق جوه جملة الـ SQL. **(محاضرة 8: SQL injection)** (المثال تحت)
 2. **اتصال واحد لكل طلب، وبيتقفل دايمًا في الآخر**، حتى لو حصل error (`teardown_appcontext`). **(محاضرة 9: release resources)**
 3. **Timeout 5 ثواني:** لو الـ database مشغولة، الطلب يفشل بأمان بدل ما الموقع يعلّق. **(محاضرة 9)**
+
+مثال على الـ `?`:
+
+```python
+query("SELECT * FROM users WHERE email = ?", (email,))   # آمن
+# "SELECT * FROM users WHERE email = '" + email + "'"    # ده اللي بيعمل SQL injection
+```
 
 ---
 
@@ -151,7 +154,8 @@
 شغّليهم بالأمر ده:
 
 ```
-.venv\Scripts\python.exe -m pytest -q
+cd 01_Source_Code
+..\.venv\Scripts\python.exe -m pytest -q
 ```
 
 | Test | بيختبر إيه | المحاضرة |

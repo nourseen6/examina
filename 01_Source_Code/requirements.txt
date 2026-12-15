@@ -3,3 +3,4 @@ flask>=3.1
 bcrypt>=4.2
 cryptography>=44
 pytest>=8
+markdown>=3.7      # only for 04_Documents/_source/build_pdfs.py

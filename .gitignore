@@ -33,3 +33,7 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local only: course material belongs to the instructor; notes are private
+06_Course_Materials/
+07_Notes/

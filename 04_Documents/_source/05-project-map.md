@@ -15,6 +15,8 @@ Browser (pages)  ──HTTPS──▶  Flask server (examina/)  ──? params�
                                     └──▶ security_log table
 ```
 
+All code paths below are inside `01_Source_Code/`, except `02_Database/schema.sql`.
+
 | Folder or file | What lives there |
 |---|---|
 | `run.py` | Starts the server on https://localhost:8443 |
@@ -28,7 +30,7 @@ Browser (pages)  ──HTTPS──▶  Flask server (examina/)  ──? params�
 | `examina/routes/` | The pages (one file per area) |
 | `examina/templates/` | The HTML pages (Jinja2) |
 | `examina/static/` | CSS, JavaScript and images |
-| `database/schema.sql` | All tables and their rules |
+| `02_Database/schema.sql` | All tables and their rules |
 | `instance/` | Secrets, database, logs and certificate. **Never in git.** |
 | `tests/` | Automatic tests |
 

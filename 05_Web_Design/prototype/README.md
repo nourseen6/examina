@@ -28,7 +28,7 @@ Any static server from the repo root works, for example:
 
 ```bash
 python -m http.server 8765
-# then open http://localhost:8765/design/prototype/index.html
+# then open http://localhost:8765/05_Web_Design/prototype/index.html
 ```
 
 ## Before the real build
