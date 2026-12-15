@@ -83,18 +83,19 @@ CREATE TABLE exams (
     created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- MCQ questions. In Step 5 the body, options and key are stored encrypted
--- until the exam starts (Lecture 6).
+-- MCQ questions, encrypted at rest (Lecture 6). A copy of the database file
+-- shows neither the questions nor the answers:
+--   content    = AES-256-GCM of {"body", "options"}, bound to "question:<exam id>"
+--   answer_key = AES-256-GCM of the correct option, bound to "answer:<exam id>"
+-- Two separate values, so the exam room decrypts the question and never the key.
+-- The range checks on the correct option now live in the code (validation) and
+-- are re-checked after decryption.
 CREATE TABLE questions (
     id              INTEGER PRIMARY KEY,
     exam_id         INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
     position        INTEGER NOT NULL CHECK (position BETWEEN 1 AND 100),
-    body            TEXT NOT NULL,
-    option_1        TEXT NOT NULL,
-    option_2        TEXT NOT NULL,
-    option_3        TEXT NOT NULL,
-    option_4        TEXT NOT NULL,
-    correct_option  INTEGER NOT NULL CHECK (correct_option BETWEEN 1 AND 4),
+    content         TEXT NOT NULL CHECK (content LIKE 'v%:%'),
+    answer_key      TEXT NOT NULL CHECK (answer_key LIKE 'v%:%'),
     marks           INTEGER NOT NULL DEFAULT 1 CHECK (marks BETWEEN 1 AND 100),
     UNIQUE (exam_id, position)
 );

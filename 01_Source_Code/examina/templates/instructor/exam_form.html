@@ -4,7 +4,7 @@
 <section class="card">
   <div class="card-head"><h3><svg class="ico"><use href="#i-edit"/></svg> {{ 'Edit "' ~ exam.title ~ '"' if exam else 'New exam' }}</h3></div>
   {% if errors %}<div class="form-alert" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
-  <form method="post" class="form-narrow mt-14">
+  <form method="post" class="form-narrow mt-14"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field">
       <label for="title">Title</label>
       <input class="input" id="title" name="title" required minlength="3" maxlength="80" value="{{ form.title or '' }}" placeholder="Midterm exam">

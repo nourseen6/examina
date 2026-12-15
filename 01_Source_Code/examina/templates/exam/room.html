@@ -12,7 +12,7 @@
     <span class="spacer grow"></span>
     <span class="saved"><svg class="ico ico-16"><use href="#i-check"/></svg><span data-saved>{{ 'Answer saved' if question.id in answers else 'Choose an answer' }}</span></span>
     <div class="timer" role="timer" aria-label="Time left"><svg class="ico"><use href="#i-clock"/></svg><div><small>Time left</small><b data-timer="{{ seconds_left }}">--:--</b></div></div>
-    <form method="post" action="{{ url_for('exam.submit', exam_id=exam.id) }}" data-submit-form>
+    <form method="post" action="{{ url_for('exam.submit', exam_id=exam.id) }}" data-submit-form><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="btn btn-primary btn-sm btn-square" type="submit">Submit exam</button>
     </form>
   </header>
@@ -40,7 +40,7 @@
       <section class="card pad-18">
         <h3 class="h-small"><svg class="ico ico-16"><use href="#i-file"/></svg> Files</h3>
         {% if attachment %}<a class="btn btn-ghost btn-sm btn-square btn-block" href="{{ url_for('exam.download', file_id=attachment.id) }}">Exam paper (PDF)</a>{% endif %}
-        <form method="post" action="{{ url_for('exam.upload_answer_sheet', exam_id=exam.id) }}" enctype="multipart/form-data" class="mt-10">
+        <form method="post" action="{{ url_for('exam.upload_answer_sheet', exam_id=exam.id) }}" enctype="multipart/form-data" class="mt-10"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="q" value="{{ number }}">
           <input class="input fs-12" type="file" name="pdf" accept=".pdf,application/pdf" required aria-label="Answer sheet PDF">
           <button class="btn btn-ghost btn-sm btn-square btn-block mt-10" type="submit">{{ 'Replace' if sheet else 'Upload' }} answer sheet</button>

@@ -1,6 +1,6 @@
 <p class="muted">The backup: <a class="mono" href="{{ url_for('lab.c6_backup') }}">backup.sql</a></p>
 <h3 class="h-small mt-14">Lab staff portal</h3>
-<form method="post" action="{{ url_for('lab.c6_login') }}" class="form-narrow">
+<form method="post" action="{{ url_for('lab.c6_login') }}" class="form-narrow"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="form-row">
     <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" value="dr.lab@lab.rst.edu.eg"></div>
     <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password"></div>

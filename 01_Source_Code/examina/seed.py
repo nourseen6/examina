@@ -109,11 +109,9 @@ def seed() -> None:
         ).lastrowid
         exam_ids[title] = exam_id
         for pos, (body, options, correct) in enumerate(QUESTIONS[code], start=1):
-            conn.execute(
-                "INSERT INTO questions (exam_id, position, body, option_1, option_2, option_3, option_4, "
-                "correct_option) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (exam_id, pos, body, *options, correct),
-            )
+            content, answer_key = exam_rules.encrypt_question(exam_id, body, list(options), correct)
+            conn.execute("INSERT INTO questions (exam_id, position, content, answer_key) VALUES (?, ?, ?, ?)",
+                         (exam_id, pos, content, answer_key))
 
     # Sara took Quiz 2: a finished attempt with a signed receipt, graded on the server.
     quiz = conn.execute("SELECT * FROM exams WHERE id = ?", (exam_ids["Quiz 2"],)).fetchone()

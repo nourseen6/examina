@@ -7,7 +7,7 @@
 
 {# Lecture 3: the browser checks length and shape only to help the user.
    The server checks everything again and decides. #}
-<form class="mt-28" method="post" action="{{ url_for('auth.login') }}">
+<form class="mt-28" method="post" action="{{ url_for('auth.login') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="field">
     <label for="identifier">University ID or email</label>
     <input class="input" id="identifier" name="identifier" autocomplete="username" required

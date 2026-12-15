@@ -26,7 +26,7 @@
 <h1>Create your account</h1>
 <p class="muted">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
 
-<form class="mt-26" method="post" action="{{ url_for('auth.signup') }}">
+<form class="mt-26" method="post" action="{{ url_for('auth.signup') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="form-row">
     <div class="field">
       <label for="university_id">University ID</label>

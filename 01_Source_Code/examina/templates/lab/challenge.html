@@ -20,7 +20,7 @@
   <div class="card-head"><h3><svg class="ico"><use href="#i-flag"/></svg> Submit the flag</h3>
     {% if solved %}<a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('lab.explain', slug=c.slug) }}">What happened?</a>{% endif %}</div>
   {% if wrong_flag %}<div class="form-alert" role="alert">That is not the flag for this challenge.</div>{% endif %}
-  <form method="post" action="{{ url_for('lab.submit_flag', slug=c.slug) }}" class="toolbar">
+  <form method="post" action="{{ url_for('lab.submit_flag', slug=c.slug) }}" class="toolbar"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input class="input mono grow" name="flag" maxlength="100" placeholder="EXAMINA{...}" required aria-label="Flag">
     <button class="btn btn-primary btn-square" type="submit">Submit</button>
   </form>

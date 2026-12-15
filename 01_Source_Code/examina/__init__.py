@@ -20,7 +20,7 @@ class BoundedIntConverter(IntegerConverter):
         kwargs.setdefault("max", 2**31 - 1)
         super().__init__(url_map, *args, **kwargs)
 
-from . import auth, db, errors, exams
+from . import auth, db, errors, exams, web_security
 from .config import build_config
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +40,8 @@ def create_app(testing: bool = False, instance_path: Path | None = None, lab: bo
     app.before_request(auth.load_session)
     app.after_request(auth.update_cookie)
     auth.limiter.init_app(app)
+    # Lecture 8: CSRF tokens and security headers (after the session is known).
+    web_security.init_app(app)
 
     from .routes.admin import bp as admin_bp
     from .routes.auth import bp as auth_bp

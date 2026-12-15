@@ -143,6 +143,9 @@ def api_save_answer(exam_id):
     exam, attempt = found
     if attempt["submitted_at"] or exams.seconds_left(exam) <= 0:
         return _api_error(409, "Time is up. Your saved answers were submitted.")
+    # Lecture 9: an answer is about 30 bytes of JSON. Anything over 1 KB is refused before parsing.
+    if (request.content_length or 0) > 1024:
+        return _api_error(413, "Request too large.")
     data = request.get_json(silent=True)
     # Lecture 3/8: an exact shape. Unknown keys (like "score") are refused, not ignored.
     if not isinstance(data, dict) or set(data) != {"question_id", "option"}:

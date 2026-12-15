@@ -98,16 +98,27 @@ def attempt_for_student(exam_id: int, student_id: int):
     return query("SELECT * FROM attempts WHERE exam_id = ? AND student_id = ?", (exam_id, student_id), one=True)
 
 
+def encrypt_question(exam_id: int, body: str, options: list[str], correct: int) -> tuple[str, str]:
+    content = crypto.encrypt(json.dumps({"body": body, "options": options}), f"question:{exam_id}")
+    answer_key = crypto.encrypt(str(correct), f"answer:{exam_id}")
+    return content, answer_key
+
+
 def questions(exam_id: int, with_answers: bool = False) -> list[dict]:
-    """The one place that reads questions. Step 5 decrypts them here.
-    The exam room calls this with with_answers=False: the key is not even loaded."""
+    """The one place that reads questions. They are stored encrypted (Step 5).
+    The exam room calls this with with_answers=False: the answer key is never
+    even decrypted, so it cannot leak into a page by mistake."""
     rows = query("SELECT * FROM questions WHERE exam_id = ? ORDER BY position", (exam_id,))
     out = []
     for r in rows:
-        q = {"id": r["id"], "position": r["position"], "body": r["body"], "marks": r["marks"],
-             "options": [r["option_1"], r["option_2"], r["option_3"], r["option_4"]]}
+        data = json.loads(crypto.decrypt(r["content"], f"question:{exam_id}"))
+        q = {"id": r["id"], "position": r["position"], "body": data["body"], "marks": r["marks"],
+             "options": list(data["options"])[:4]}
         if with_answers:
-            q["correct"] = r["correct_option"]
+            correct = int(crypto.decrypt(r["answer_key"], f"answer:{exam_id}"))
+            if not 1 <= correct <= 4:                    # re-checked after decryption
+                raise crypto.DecryptionError("answer key out of range")
+            q["correct"] = correct
         out.append(q)
     return out
 

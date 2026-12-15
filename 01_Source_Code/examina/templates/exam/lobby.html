@@ -30,7 +30,7 @@
       <li>Every answer is saved to the server as soon as you choose it.</li>
       <li>The timer is the server's. When it ends, your saved answers are submitted automatically.</li>
     </ul>
-    <form method="post" action="{{ url_for('exam.start', exam_id=exam.id) }}">
+    <form method="post" action="{{ url_for('exam.start', exam_id=exam.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="btn btn-primary btn-square mt-14" type="submit">{{ 'Continue my attempt' if attempt else 'Start exam' }} <svg class="ico"><use href="#i-arrow"/></svg></button>
     </form>
   {% else %}

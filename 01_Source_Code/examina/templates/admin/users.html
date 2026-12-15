@@ -14,7 +14,7 @@
       <tr><td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.university_id or '-' }}</td><td>{{ u.role }}</td>
           <td>{{ 'On' if u.mfa_enabled else ('Not set' if u.role != 'student' else '-') }}</td><td>{{ (u.last_login_at or '-')[:16] }}</td>
           <td>{% if u.id != g.user_id %}
-            <form method="post" action="{{ url_for('admin.set_active', user_id=u.id) }}" data-confirm="{{ 'Disable' if u.is_active else 'Enable' }} {{ u.email }}?">
+            <form method="post" action="{{ url_for('admin.set_active', user_id=u.id) }}" data-confirm="{{ 'Disable' if u.is_active else 'Enable' }} {{ u.email }}?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button class="btn btn-ghost btn-sm btn-square" type="submit">{{ 'Active · disable' if u.is_active else 'Disabled · enable' }}</button></form>
           {% else %}<span class="chip">You</span>{% endif %}</td></tr>
     {% else %}

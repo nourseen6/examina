@@ -125,9 +125,9 @@ def add_question(exam_id):
         errors.append(f"An exam can have at most {exams.MAX_QUESTIONS} questions.")
     if errors:
         return _detail(exam, errors=errors, form=form, status=400)
-    execute("INSERT INTO questions (exam_id, position, body, option_1, option_2, option_3, option_4, "
-            "correct_option, marks) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (exam_id, count["last"] + 1, clean["body"], *clean["options"], clean["correct"], clean["marks"]))
+    content, answer_key = exams.encrypt_question(exam_id, clean["body"], clean["options"], clean["correct"])
+    execute("INSERT INTO questions (exam_id, position, content, answer_key, marks) VALUES (?, ?, ?, ?, ?)",
+            (exam_id, count["last"] + 1, content, answer_key, clean["marks"]))
     return redirect(url_for("instructor.exam_detail", exam_id=exam_id) + "#questions")
 
 

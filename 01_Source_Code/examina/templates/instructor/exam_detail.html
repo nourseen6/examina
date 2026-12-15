@@ -19,10 +19,10 @@
   <div class="toolbar">
     {% if exam.status == 'draft' %}
       <a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('instructor.edit_exam', exam_id=exam.id) }}"><svg class="ico ico-16"><use href="#i-edit"/></svg> Edit details</a>
-      <form method="post" action="{{ url_for('instructor.publish', exam_id=exam.id) }}"><button class="btn btn-primary btn-sm btn-square" type="submit" {{ 'disabled' if not questions }}>Publish to students</button></form>
-      <form method="post" action="{{ url_for('instructor.delete_exam', exam_id=exam.id) }}" data-confirm="Delete this draft exam and its questions?"><button class="btn btn-ghost btn-sm btn-square" type="submit">Delete draft</button></form>
+      <form method="post" action="{{ url_for('instructor.publish', exam_id=exam.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary btn-sm btn-square" type="submit" {{ 'disabled' if not questions }}>Publish to students</button></form>
+      <form method="post" action="{{ url_for('instructor.delete_exam', exam_id=exam.id) }}" data-confirm="Delete this draft exam and its questions?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-sm btn-square" type="submit">Delete draft</button></form>
     {% elif exam.status == 'published' and phase == 'closed' %}
-      <form method="post" action="{{ url_for('instructor.release_results', exam_id=exam.id) }}"><button class="btn btn-primary btn-sm btn-square" type="submit">Release results</button></form>
+      <form method="post" action="{{ url_for('instructor.release_results', exam_id=exam.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary btn-sm btn-square" type="submit">Release results</button></form>
     {% endif %}
     {% if exam.status != 'draft' %}<a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('instructor.results', exam_id=exam.id) }}"><svg class="ico ico-16"><use href="#i-chart"/></svg> Attempts and receipts</a>{% endif %}
   </div>
@@ -36,7 +36,7 @@
     <a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('exam.download', file_id=attachment.id) }}">Download</a></div>
   {% else %}<p class="muted">No paper attached.</p>{% endif %}
   {% if phase == 'upcoming' %}
-  <form method="post" action="{{ url_for('instructor.upload_attachment', exam_id=exam.id) }}" enctype="multipart/form-data" class="toolbar mt-14">
+  <form method="post" action="{{ url_for('instructor.upload_attachment', exam_id=exam.id) }}" enctype="multipart/form-data" class="toolbar mt-14"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input class="input grow" type="file" name="pdf" accept=".pdf,application/pdf" required aria-label="PDF file">
     <button class="btn btn-primary btn-sm btn-square" type="submit"><svg class="ico ico-16"><use href="#i-upload"/></svg> {{ 'Replace' if attachment else 'Upload' }}</button>
   </form>
@@ -52,7 +52,7 @@
     <div><b>{{ q.body }}</b>
       <small>{% for o in q.options %}<span class="{{ 'correct-opt' if loop.index == q.correct }}">{{ 'ABCD'[loop.index0] }}. {{ o }}</span>{% if not loop.last %} · {% endif %}{% endfor %} · {{ q.marks }} mark{{ 's' if q.marks != 1 }}</small></div>
     {% if exam.status == 'draft' %}
-    <form method="post" action="{{ url_for('instructor.delete_question', exam_id=exam.id, question_id=q.id) }}"><button class="btn btn-ghost btn-sm btn-square" type="submit">Remove</button></form>
+    <form method="post" action="{{ url_for('instructor.delete_question', exam_id=exam.id, question_id=q.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-sm btn-square" type="submit">Remove</button></form>
     {% else %}<span></span>{% endif %}
   </div>
   {% else %}
@@ -61,7 +61,7 @@
 
   {% if exam.status == 'draft' %}
   <h3 class="h-small mt-26">Add a question</h3>
-  <form method="post" action="{{ url_for('instructor.add_question', exam_id=exam.id) }}">
+  <form method="post" action="{{ url_for('instructor.add_question', exam_id=exam.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field"><label for="body">Question</label>
       <textarea class="input" id="body" name="body" required minlength="5" maxlength="500" rows="3">{{ form.body or '' }}</textarea></div>
     <div class="form-row">

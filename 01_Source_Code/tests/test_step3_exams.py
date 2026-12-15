@@ -67,7 +67,8 @@ def test_student_takes_exam_and_gets_a_valid_receipt(app, client, db):
     eid, qids = start_lab_test(client, db)
     page = get(client, f"/exams/{eid}/room?q=1").get_data(as_text=True)
     assert "Question 1 of 3" in page
-    key = {r["id"]: r["correct_option"] for r in db.execute("SELECT id, correct_option FROM questions WHERE exam_id = ?", (eid,))}
+    with app.app_context():
+        key = {q["id"]: q["correct"] for q in exams.questions(eid, with_answers=True)}
     for qid in qids[:2]:
         assert save(client, eid, {"question_id": qid, "option": key[qid]}).get_json()["ok"]
     res = post(client, f"/exams/{eid}/submit")

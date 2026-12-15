@@ -1,5 +1,5 @@
 <h3 class="h-small">Scale the marks · example mark = 80</h3>
-<form method="post" action="{{ url_for('lab.c9_run') }}" class="toolbar">
+<form method="post" action="{{ url_for('lab.c9_run') }}" class="toolbar"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input class="input mono grow" name="formula" value="{{ formula or 'mark * 1.1' }}" aria-label="Formula">
   <button class="btn btn-primary btn-square" type="submit">Run</button>
 </form>

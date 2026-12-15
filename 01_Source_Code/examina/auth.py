@@ -103,7 +103,7 @@ def load_session() -> None:
     # Start every request from a clean state. Nothing from an earlier request,
     # least of all a new session token, may leak into this response.
     g.user, g.user_id, g.auth_stage, g.session_hash = None, None, None, None
-    for leftover in ("new_session_token", "clear_session_cookie", "session_expired"):
+    for leftover in ("new_session_token", "clear_session_cookie", "session_expired", "new_csrf_seed"):
         g.pop(leftover, None)
     token = request.cookies.get(cookie_name())
     if not token or len(token) > 100:

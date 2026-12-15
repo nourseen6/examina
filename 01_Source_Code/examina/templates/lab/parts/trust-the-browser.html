@@ -1,5 +1,5 @@
 <h3 class="h-small">Lab sign-up</h3>
-<form method="post" action="{{ url_for('lab.c3_signup') }}" class="form-narrow">
+<form method="post" action="{{ url_for('lab.c3_signup') }}" class="form-narrow"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="field"><label for="uni_id">University ID (8 digits)</label>
     <input class="input" id="uni_id" name="uni_id" required pattern="[0-9]{8}" maxlength="8"></div>
   <div class="field"><label for="name">Full name</label>

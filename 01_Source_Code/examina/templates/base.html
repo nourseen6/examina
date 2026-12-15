@@ -16,7 +16,7 @@
     <div class="nav-actions">
       {% if g.user and g.auth_stage == 'full' %}
         <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard.home') }}">My dashboard</a>
-        <form method="post" action="{{ url_for('auth.logout') }}"><button class="btn btn-glass btn-sm" type="submit">Sign out</button></form>
+        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-glass btn-sm" type="submit">Sign out</button></form>
       {% else %}
         <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.signup') }}">Create account</a>
         <a class="btn btn-glass btn-sm" href="{{ url_for('auth.login') }}">Sign in</a>

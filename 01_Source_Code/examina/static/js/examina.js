@@ -39,7 +39,7 @@
     refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
     sparkle:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>'
   };
-  var sprite = '<svg xmlns="http://www.w3.org/2000/svg" style="display:none">';
+  var sprite = '<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">';
   Object.keys(ICONS).forEach(function (k) { sprite += '<symbol id="i-' + k + '" viewBox="0 0 24 24">' + ICONS[k] + '</symbol>'; });
   sprite += '</svg>';
   document.body.insertAdjacentHTML('afterbegin', sprite);
@@ -91,6 +91,8 @@
   });
 
   /* ---------- Exam room: real autosave to the server (Step 3) ---------- */
+  var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
   var room = document.querySelector('.exam-room[data-save-url]');
   if (room) {
     var savedEl = room.querySelector('[data-saved]'), answeredEl = room.querySelector('[data-answered]');
@@ -107,7 +109,7 @@
         say('Saving…');
         fetch(room.getAttribute('data-save-url'), {
           method: 'POST', credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-Token': csrfToken },
           body: JSON.stringify({ question_id: parseInt(room.getAttribute('data-question'), 10),
                                  option: parseInt(opt.getAttribute('data-option'), 10) })
         }).then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })

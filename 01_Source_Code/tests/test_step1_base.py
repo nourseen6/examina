@@ -56,7 +56,8 @@ def test_TL3_03_unknown_page_is_a_clean_404(client):
     ("UPDATE exams SET duration_min = ? WHERE id = 1", (99999,)),          # range
     ("UPDATE exams SET duration_min = ? WHERE id = 1", (-5,)),             # negative
     ("UPDATE users SET role = ? WHERE id = 1", ("superadmin",)),           # allow list
-    ("UPDATE questions SET correct_option = ? WHERE id = 1", (7,)),        # bounds
+    ("UPDATE questions SET marks = ? WHERE id = 1", (101,)),               # bounds
+    ("UPDATE questions SET answer_key = ? WHERE id = 1", ("2",)),          # must stay encrypted
     ("UPDATE users SET university_id = ? WHERE id = 4", ("2023abcd",)),    # format
     ("UPDATE users SET email = ? WHERE id = 4", ("x@gmail.com",)),         # domain
 ])

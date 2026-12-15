@@ -1,5 +1,5 @@
 <h3 class="h-small">Grade board · Sara (fictional) · mark {{ base_mark }} / 100</h3>
-<form method="post" action="{{ url_for('lab.c4_bonus') }}" class="toolbar">
+<form method="post" action="{{ url_for('lab.c4_bonus') }}" class="toolbar"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input class="input" name="bonus" type="number" max="10" min="0" value="5" aria-label="Bonus marks">
   <button class="btn btn-primary btn-square" type="submit">Add bonus</button>
 </form>

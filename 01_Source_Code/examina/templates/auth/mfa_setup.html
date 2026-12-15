@@ -10,7 +10,7 @@
 </div>
 <p class="faint small-note text-center mt-14">Can't scan? Enter this key in the app:<br><code class="manual-key">{{ manual_key }}</code></p>
 
-<form class="mt-22" method="post" action="{{ url_for('auth.mfa_setup') }}">
+<form class="mt-22" method="post" action="{{ url_for('auth.mfa_setup') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="field">
     <label for="code">Code from the app</label>
     <input class="input input-code" id="code" name="code" inputmode="numeric" autocomplete="one-time-code"

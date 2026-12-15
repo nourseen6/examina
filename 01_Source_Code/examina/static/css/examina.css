@@ -2,7 +2,7 @@
    Dark premium university look: campus photography, classic serif display,
    glass surfaces, the blue ribbon as signature element. */
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('fonts.css');   /* local fonts: no third-party requests (Step 5, CSP) */
 
 :root {
   --ink-950: #040A15;
@@ -32,10 +32,10 @@
   --display: 'Cinzel', Georgia, 'Times New Roman', serif;
   --sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --mono: 'JetBrains Mono', Consolas, monospace;
-  --photo-campus: url('https://rst.edu.eg/wp-content/uploads/2023/01/bg-1.jpg');
-  --photo-campus-2: url('https://rst.edu.eg/wp-content/uploads/2023/12/banner-1.jpg');
-  --photo-facade: url('https://rst.edu.eg/wp-content/uploads/2024/06/WhatsApp-Image-2024-06-27-at-9.47.11-AM.jpeg');
-  --photo-tech: url('https://rst.edu.eg/wp-content/uploads/2023/02/ai.jpg');
+  --photo-campus: url('../img/campus/bg-1.jpg');
+  --photo-campus-2: url('../img/campus/banner-1.jpg');
+  --photo-facade: url('../img/campus/campus-life.jpeg');
+  --photo-tech: url('../img/campus/ai.jpg');
   --shadow: 0 24px 70px -24px rgba(0, 0, 0, .75);
 }
 
@@ -632,3 +632,6 @@ select.input { appearance: auto; }
 .lab-card.solved { border-color: rgba(34, 197, 94, .45); }
 pre.code-block { white-space: pre-wrap; word-break: break-word; }
 details summary { cursor: pointer; }
+
+/* Icon sprite: hidden by a class, not an inline style (CSP style-src 'self'). */
+.sprite { display: none; }
