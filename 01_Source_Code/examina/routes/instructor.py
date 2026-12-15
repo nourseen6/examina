@@ -7,7 +7,7 @@ Published exams are frozen: questions cannot change once students can see the ex
 """
 from flask import Blueprint, abort, g, redirect, render_template, request, url_for
 
-from .. import exams, validation
+from .. import exams, files, validation
 from ..auth import role_required
 from ..db import execute, get_db, query
 from ..security_log import log_event
@@ -101,9 +101,7 @@ def delete_exam(exam_id):
 def exam_detail(exam_id):
     exam = _own_exam(exam_id)
     exams.close_expired_attempts(exam)
-    return render_template("instructor/exam_detail.html", exam=exam, phase=exams.phase(exam),
-                           questions=exams.questions(exam_id, with_answers=True),
-                           total=exams.total_marks(exam_id), form={}, errors=[])
+    return _detail(exam)
 
 
 @bp.post("/exams/<int:exam_id>/questions")
@@ -126,9 +124,7 @@ def add_question(exam_id):
     if count["n"] >= exams.MAX_QUESTIONS:
         errors.append(f"An exam can have at most {exams.MAX_QUESTIONS} questions.")
     if errors:
-        return render_template("instructor/exam_detail.html", exam=exam, phase=exams.phase(exam),
-                               questions=exams.questions(exam_id, with_answers=True),
-                               total=exams.total_marks(exam_id), form=form, errors=errors), 400
+        return _detail(exam, errors=errors, form=form, status=400)
     execute("INSERT INTO questions (exam_id, position, body, option_1, option_2, option_3, option_4, "
             "correct_option, marks) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (exam_id, count["last"] + 1, clean["body"], *clean["options"], clean["correct"], clean["marks"]))
@@ -152,10 +148,7 @@ def publish(exam_id):
     if exam["status"] != "draft" or not exams.questions(exam_id):
         abort(409)
     if exams.phase(exam) != "upcoming":
-        return render_template("instructor/exam_detail.html", exam=exam, phase=exams.phase(exam),
-                               questions=exams.questions(exam_id, with_answers=True),
-                               total=exams.total_marks(exam_id), form={},
-                               errors=["The start time has passed. Edit the exam and choose a later start."]), 400
+        return _detail(exam, errors=["The start time has passed. Edit the exam and choose a later start."], status=400)
     execute("UPDATE exams SET status = 'published' WHERE id = ? AND instructor_id = ?", (exam_id, g.user_id))
     log_event("exam_published", "info", f"exam {exam_id}")
     return redirect(url_for("instructor.exam_detail", exam_id=exam_id))
@@ -180,9 +173,32 @@ def results(exam_id):
     exams.close_expired_attempts(exam)
     rows = query("SELECT a.*, u.full_name, u.university_id FROM attempts a JOIN users u ON u.id = a.student_id "
                  "WHERE a.exam_id = ? ORDER BY u.full_name", (exam_id,))
-    attempts = [dict(r, receipt_ok=exams.receipt_is_valid(r)) for r in rows]
+    sheets = {f["owner_id"]: f for f in query("SELECT * FROM files WHERE exam_id = ? AND kind = 'answer_sheet'", (exam_id,))}
+    attempts = [dict(r, receipt_ok=exams.receipt_is_valid(r), sheet=sheets.get(r["student_id"])) for r in rows]
     for a in attempts:
         if a["submitted_at"] and not a["receipt_ok"]:
             log_event("receipt_mismatch", "critical", f"attempt {a['id']} no longer matches its signed receipt")
     return render_template("instructor/results.html", exam=exam, attempts=attempts,
                            total=exams.total_marks(exam_id))
+
+
+@bp.post("/exams/<int:exam_id>/attachment")
+@role_required("instructor")
+def upload_attachment(exam_id):
+    """The exam paper as a PDF. Only before the exam starts; students get it when it opens."""
+    exam = _own_exam(exam_id)
+    if exams.phase(exam) != "upcoming":
+        abort(409)
+    try:
+        files.save_upload(request.files.get("pdf"), "exam_attachment", g.user_id, exam_id)
+    except ValidationError as exc:
+        log_event("upload_rejected", "warning", f"exam attachment for exam {exam_id}: {exc}"[:200])
+        return _detail(exam, errors=[str(exc)], status=400)
+    return redirect(url_for("instructor.exam_detail", exam_id=exam_id) + "#attachment")
+
+
+def _detail(exam, errors=None, form=None, status=200):
+    return render_template("instructor/exam_detail.html", exam=exam, phase=exams.phase(exam),
+                           questions=exams.questions(exam["id"], with_answers=True),
+                           total=exams.total_marks(exam["id"]), form=form or {}, errors=errors or [],
+                           attachment=files.file_for_exam(exam["id"], "exam_attachment")), status

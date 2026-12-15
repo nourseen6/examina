@@ -29,6 +29,21 @@
   {% if exam.status != 'draft' %}<p class="faint fs-13 mt-10">Published exams are locked: questions cannot be changed once students can see the exam.</p>{% endif %}
 </section>
 
+<section class="card" id="attachment">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-file"/></svg> Exam paper (PDF, optional)</h3></div>
+  {% if attachment %}
+  <div class="list-row two-col"><div><b>{{ attachment.original_name }}</b><small>{{ (attachment.size_bytes / 1024) | round(1) }} KB · SHA-256 {{ attachment.sha256[:16] }}…</small></div>
+    <a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('exam.download', file_id=attachment.id) }}">Download</a></div>
+  {% else %}<p class="muted">No paper attached.</p>{% endif %}
+  {% if phase == 'upcoming' %}
+  <form method="post" action="{{ url_for('instructor.upload_attachment', exam_id=exam.id) }}" enctype="multipart/form-data" class="toolbar mt-14">
+    <input class="input grow" type="file" name="pdf" accept=".pdf,application/pdf" required aria-label="PDF file">
+    <button class="btn btn-primary btn-sm btn-square" type="submit"><svg class="ico ico-16"><use href="#i-upload"/></svg> {{ 'Replace' if attachment else 'Upload' }}</button>
+  </form>
+  <p class="faint fs-13 mt-10">PDF only, up to 4 MB, no scripts or embedded files. Students can download it only once the exam opens.</p>
+  {% endif %}
+</section>
+
 <section class="card" id="questions">
   <div class="card-head"><h3><svg class="ico"><use href="#i-book"/></svg> Questions</h3></div>
   {% for q in questions %}

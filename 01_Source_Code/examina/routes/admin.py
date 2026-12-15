@@ -8,7 +8,7 @@ from flask import Blueprint, abort, g, redirect, render_template, request, url_f
 
 from .. import validation
 from ..auth import role_required
-from ..db import execute, query
+from ..db import execute, query, query_ro
 from ..security_log import log_event
 from ..validation import ValidationError
 
@@ -29,7 +29,7 @@ def users():
     except ValidationError:
         abort(400)
     pattern = like_pattern(q)
-    rows = query(
+    rows = query_ro(                      # read-only connection: least privilege
         "SELECT id, university_id, full_name, email, role, is_active, mfa_enabled, last_login_at FROM users "
         "WHERE full_name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\' OR IFNULL(university_id, '') LIKE ? ESCAPE '\\' "
         "ORDER BY role, full_name LIMIT ?",

@@ -11,8 +11,8 @@ lobby -> start (one attempt only) -> room, one question per page -> autosave API
 """
 from flask import Blueprint, abort, current_app, g, jsonify, redirect, render_template, request, url_for
 
-from .. import exams, validation
-from ..auth import limiter, role_required
+from .. import exams, files, validation
+from ..auth import limiter, login_required, role_required
 from ..db import get_db, query
 from ..security_log import log_event
 from ..validation import ValidationError
@@ -36,8 +36,10 @@ def lobby(exam_id):
     if attempt and not attempt["submitted_at"] and exams.phase(exam) == "closed":
         exams.finalize(attempt, exam)
         attempt = exams.attempt_for_student(exam_id, g.user_id)
+    attachment = files.file_for_exam(exam_id, "exam_attachment") if exams.phase(exam) != "upcoming" else None
     return render_template("exam/lobby.html", exam=exam, attempt=attempt, phase=exams.phase(exam),
-                           count=len(exams.questions(exam_id)), total=exams.total_marks(exam_id))
+                           count=len(exams.questions(exam_id)), total=exams.total_marks(exam_id),
+                           attachment=attachment)
 
 
 @bp.post("/exams/<int:exam_id>/start")
@@ -76,7 +78,10 @@ def room(exam_id):
     answers = exams.saved_answers(attempt["id"])
     return render_template("exam/room.html", exam=exam, attempt=attempt, question=questions[number - 1],
                            number=number, questions=questions, answers=answers,
-                           seconds_left=exams.seconds_left(exam))
+                           seconds_left=exams.seconds_left(exam),
+                           attachment=files.file_for_exam(exam_id, "exam_attachment"),
+                           sheet=files.file_for_exam(exam_id, "answer_sheet", g.user_id),
+                           upload=request.args.get("upload"))
 
 
 @bp.post("/exams/<int:exam_id>/submit")
@@ -167,3 +172,53 @@ def api_timer(exam_id):
         return error
     exam, _attempt = found
     return jsonify(ok=True, seconds_left=exams.seconds_left(exam))
+
+
+@bp.post("/exams/<int:exam_id>/answer-sheet")
+@role_required("student")
+def upload_answer_sheet(exam_id):
+    """Optional scanned working, as one PDF, only while the attempt is open."""
+    exam = _student_exam(exam_id)
+    attempt = exams.attempt_for_student(exam_id, g.user_id)
+    if attempt is None or attempt["submitted_at"] or exams.phase(exam) != "open":
+        abort(409)
+    back = url_for("exam.room", exam_id=exam_id, q=request.form.get("q", "1")[:4] or "1")
+    try:
+        files.save_upload(request.files.get("pdf"), "answer_sheet", g.user_id, exam_id)
+    except ValidationError as exc:
+        log_event("upload_rejected", "warning", f"answer sheet for exam {exam_id}: {exc}"[:200])
+        return redirect(back + "&upload=rejected")
+    return redirect(back + "&upload=ok")
+
+
+# ---------------------------------------------------------------- downloads
+
+def can_read(row) -> bool:
+    """Lecture 7: who may read which file. Checked on every download."""
+    user, role = g.user, g.user["role"]
+    exam = query("SELECT * FROM exams WHERE id = ?", (row["exam_id"],), one=True)
+    if exam is None:
+        return False
+    if role == "instructor":
+        return exam["instructor_id"] == user["id"]
+    if role == "student":
+        if row["kind"] == "answer_sheet":
+            return row["owner_id"] == user["id"]
+        # The exam paper: enrolled, published, and only once the exam has opened.
+        return (exams.exam_for_student(exam["id"], user["id"]) is not None
+                and exams.phase(exam) != "upcoming")
+    return False          # least privilege: the admin manages accounts, not exam papers
+
+
+@bp.get("/files/<int:file_id>")
+@login_required
+def download(file_id):
+    row = query("SELECT * FROM files WHERE id = ?", (file_id,), one=True)
+    if row is None or not can_read(row):
+        log_event("idor_blocked", "warning", f"download of file {file_id} refused")
+        abort(404)
+    response = files.send(row)
+    if response is None:
+        abort(409)
+    log_event("file_downloaded", "info", f"file {file_id}")
+    return response

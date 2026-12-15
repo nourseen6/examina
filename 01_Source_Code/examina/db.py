@@ -26,10 +26,28 @@ def get_db() -> sqlite3.Connection:
     return g.db
 
 
+def get_ro_db() -> sqlite3.Connection:
+    """Lecture 7: least privilege. Report pages only read, so they get a connection
+    that SQLite itself refuses to write with (mode=ro). A bug or an injection in a
+    report cannot change data."""
+    if "ro_db" not in g:
+        uri = Path(current_app.config["DATABASE"]).resolve().as_uri() + "?mode=ro"
+        conn = sqlite3.connect(uri, uri=True, timeout=5)
+        conn.row_factory = sqlite3.Row
+        g.ro_db = conn
+    return g.ro_db
+
+
+def query_ro(sql: str, params: tuple = (), one: bool = False):
+    rows = get_ro_db().execute(sql, params).fetchall()
+    return (rows[0] if rows else None) if one else rows
+
+
 def close_db(_exc=None) -> None:
-    conn = g.pop("db", None)
-    if conn is not None:
-        conn.close()
+    for name in ("db", "ro_db"):
+        conn = g.pop(name, None)
+        if conn is not None:
+            conn.close()
 
 
 def query(sql: str, params: tuple = (), one: bool = False):

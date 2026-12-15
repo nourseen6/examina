@@ -37,6 +37,16 @@
         </div>
         <p class="faint fs-12 mt-10">When the time ends, the answers you saved are submitted automatically.</p>
       </section>
+      <section class="card pad-18">
+        <h3 class="h-small"><svg class="ico ico-16"><use href="#i-file"/></svg> Files</h3>
+        {% if attachment %}<a class="btn btn-ghost btn-sm btn-square btn-block" href="{{ url_for('exam.download', file_id=attachment.id) }}">Exam paper (PDF)</a>{% endif %}
+        <form method="post" action="{{ url_for('exam.upload_answer_sheet', exam_id=exam.id) }}" enctype="multipart/form-data" class="mt-10">
+          <input type="hidden" name="q" value="{{ number }}">
+          <input class="input fs-12" type="file" name="pdf" accept=".pdf,application/pdf" required aria-label="Answer sheet PDF">
+          <button class="btn btn-ghost btn-sm btn-square btn-block mt-10" type="submit">{{ 'Replace' if sheet else 'Upload' }} answer sheet</button>
+        </form>
+        {% if upload == 'ok' %}<p class="saved fs-12 mt-10">Answer sheet saved.</p>{% elif upload == 'rejected' %}<p class="form-alert fs-12 mt-10">Not accepted: PDF only, up to 4 MB, no scripts.</p>{% elif sheet %}<p class="faint fs-12 mt-10">Uploaded: {{ sheet.original_name }}</p>{% endif %}
+      </section>
     </aside>
 
     <section class="card question">

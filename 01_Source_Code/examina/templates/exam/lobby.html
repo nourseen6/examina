@@ -38,4 +38,10 @@
     <p class="muted">This exam has ended{% if not attempt %} and you did not take it{% endif %}.</p>
   {% endif %}
 </section>
+{% if attachment %}
+<section class="card">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-file"/></svg> Exam paper</h3>
+    <a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('exam.download', file_id=attachment.id) }}">Download PDF</a></div>
+</section>
+{% endif %}
 {% endblock %}

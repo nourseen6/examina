@@ -9,7 +9,7 @@ from flask import Blueprint, abort, g, redirect, render_template, request, url_f
 from .. import exams as exam_rules
 from .. import validation
 from ..auth import dashboard_url, login_required, role_required
-from ..db import query
+from ..db import query, query_ro
 from ..validation import ValidationError
 from .admin import MAX_RESULTS, like_pattern
 
@@ -86,14 +86,14 @@ def search():
 @bp.get("/admin")
 @role_required("admin")
 def admin():
-    counts = query(
+    counts = query_ro(
         "SELECT (SELECT COUNT(*) FROM users WHERE role = 'student') AS students, "
         "(SELECT COUNT(*) FROM users WHERE role = 'instructor') AS instructors, "
         "(SELECT COUNT(*) FROM sessions WHERE stage = 'full') AS sessions, "
         "(SELECT COUNT(*) FROM security_log WHERE severity != 'info') AS alerts",
         one=True,
     )
-    events = query(
+    events = query_ro(
         "SELECT l.created_at, l.event, l.severity, l.ip, l.detail, u.email FROM security_log l "
         "LEFT JOIN users u ON u.id = l.user_id ORDER BY l.id DESC LIMIT 30"
     )

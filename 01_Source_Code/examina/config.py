@@ -35,6 +35,10 @@ def build_config(instance_path: Path, testing: bool = False) -> dict:
         "CERT_DIR": str(instance_path / "certs"),
         # Lecture 9: refuse any request body larger than 5 MB.
         "MAX_CONTENT_LENGTH": 5 * 1024 * 1024,
+        # Lecture 7: uploads live outside the web folder, under random names.
+        # One PDF is at most 4 MB, so it always fits inside the 5 MB request limit.
+        "UPLOAD_DIR": str(instance_path / "uploads"),
+        "MAX_UPLOAD_BYTES": 4 * 1024 * 1024,
         # Lecture 1 secure defaults: never show debug pages to users.
         "DEBUG": False,
         "PROPAGATE_EXCEPTIONS": False,
