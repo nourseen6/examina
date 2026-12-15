@@ -26,6 +26,7 @@ DOCUMENTS = {
     "05-project-map.md": "04_Documents/05-Project-Map.pdf",
     "security-plan.md": "03_Security/Security-Plan.pdf",
     "steps/step-01-base.md": "04_Documents/steps/Step-01-Base.pdf",
+    "team-split.md": "03_Security/Lecture-Checklist-and-Team-Split.pdf",
 }
 # Private notes: built only if present on this machine (never on GitHub).
 LOCAL_ONLY = {ROOT / "07_Notes/eXamina-chat.md": ROOT / "07_Notes/eXamina-chat.pdf"}
