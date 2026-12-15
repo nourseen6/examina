@@ -74,6 +74,7 @@ def test_TL8_10_security_headers_on_every_response(client, path):
     assert h["X-Content-Type-Options"] == "nosniff"
     assert h["Referrer-Policy"] == "no-referrer"
     assert "camera=()" in h["Permissions-Policy"]
+    assert h["Cross-Origin-Embedder-Policy"] == "require-corp"
     csp = h["Content-Security-Policy"]
     assert "script-src 'self'" in csp and "frame-ancestors 'none'" in csp and "object-src 'none'" in csp
     assert "unsafe-inline" not in csp and "unsafe-eval" not in csp

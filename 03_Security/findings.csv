@@ -7,6 +7,7 @@ R5,real,Manual review,all POST forms,CWE-352,No CSRF token on state-changing for
 R6,real,Manual review,01_Source_Code/requirements.txt,CWE-1104,Dependencies not pinned and not hash-verified,Low,TP,2026-12-15 15:37:31,2026-12-15 20:45:05,requirements.in -> requirements.txt via pip-compile --generate-hashes; install with --require-hashes; tamper test in 03_Security/evidence/R6-hash-tamper-test.txt
 R7,real,pip-audit,.venv pip 25.3,CWE-1395,Known vulnerabilities in pip used to build the environment,Low,TP,2026-12-15 15:37:31,2026-12-15 20:45:05,pip upgraded 25.3 -> 26.3.1 and pinned with hashes in requirements-dev.txt; pip-audit of the environment: no known vulnerabilities
 R8,real,Manual review,static/css/examina.css and templates,CWE-829,Fonts and photos loaded from third-party sites,Low,TP,2026-12-15 15:37:31,2026-12-15 20:32:25,Fonts (OFL) and campus photos served from /static; CSP font-src/img-src 'self'
+R9,real,OWASP ZAP baseline (after scan),all responses,CWE-693,Cross-Origin-Embedder-Policy header missing,Low,TP,2026-12-15 21:17:21,2026-12-15 21:18:11,web_security.HEADERS: Cross-Origin-Embedder-Policy: require-corp (every resource is same-origin)
 S-L3-01,seeded,none,lab/challenges/c3_signup.py,CWE-602,Validation only in the browser,Medium,FN,,,
 S-L3-02,seeded,none,lab/challenges/c3_signup.py,CWE-915,Role taken from the form (mass assignment),High,FN,,,
 S-L4-01,seeded,none,lab/challenges/c4_overflow.py,CWE-190,int8 wraparound,Medium,FN,,,

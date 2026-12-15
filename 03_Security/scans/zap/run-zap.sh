@@ -5,11 +5,13 @@
 # with --require-hashes). ZAP joins that container's network namespace, so
 # "localhost:8443" is eXamina itself and nothing leaves this machine.
 set -euo pipefail
-SRC=$(cd "$1" && pwd -W 2>/dev/null || cd "$1" && pwd)
+# Absolute path that docker understands (D:/... in Git Bash on Windows, /... on Linux).
+abspath() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }
+SRC=$(abspath "$1")
 OUT=$2; MODE=$3; PASS=${4:-}
-HERE=$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd)
-REQ=$(cd "$HERE/../../../01_Source_Code" && pwd -W 2>/dev/null || pwd)
-mkdir -p "$OUT"; OUTW=$(cd "$OUT" && pwd -W 2>/dev/null || pwd)
+HERE=$(abspath "$(dirname "$0")")
+REQ=$(abspath "$HERE/../../../01_Source_Code")
+mkdir -p "$OUT"; OUTW=$(abspath "$OUT")
 export MSYS_NO_PATHCONV=1
 NAME=examina-zap-target
 
