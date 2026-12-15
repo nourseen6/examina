@@ -1,0 +1,81 @@
+Run started:2026-12-15 15:34:50.278050+00:00
+
+Test results:
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'labadmin-2026-static-token'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: examina\lab\challenges\c6_passwords.py:13:18
+12	
+13	LAB_ADMIN_TOKEN = "labadmin-2026-static-token"               # SEEDED-L6-02: hard-coded secret (Bandit B105)
+14	WEAK_PASSWORD = "sunshine2024"                               # a common password, crackable from a wordlist
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'sunshine2024'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: examina\lab\challenges\c6_passwords.py:14:16
+13	LAB_ADMIN_TOKEN = "labadmin-2026-static-token"               # SEEDED-L6-02: hard-coded secret (Bandit B105)
+14	WEAK_PASSWORD = "sunshine2024"                               # a common password, crackable from a wordlist
+15	
+
+--------------------------------------------------
+>> Issue: [B324:hashlib] Use of weak MD5 hash for security. Consider usedforsecurity=False
+   Severity: High   Confidence: High
+   CWE: CWE-327 (https://cwe.mitre.org/data/definitions/327.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html
+   Location: examina\lab\challenges\c6_passwords.py:36:11
+35	def _md5(text):
+36	    return hashlib.md5(text.encode()).hexdigest()            # SEEDED-L6-01: weak hash (Bandit B324)
+37	
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: examina\lab\challenges\c8_search.py:46:15
+45	        q = request.args.get("q", "")[:300]
+46	        sql = ("SELECT name, email FROM lab_students WHERE listed = 1 AND name LIKE '%" + q + "%'")  # SEEDED-L8-01 (Bandit B608)
+47	        error, rows = None, []
+
+--------------------------------------------------
+>> Issue: [B307:blacklist] Use of possibly insecure function - consider using safer ast.literal_eval.
+   Severity: Medium   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b307-eval
+   Location: examina\lab\challenges\c9_formula.py:46:21
+45	        try:
+46	            result = eval(formula, {"mark": 80})             # SEEDED-L9-01 (Bandit B307)
+47	        except Exception as exc:
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Examina-Demo-2026'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: examina\seed.py:15:16
+14	
+15	DEMO_PASSWORD = "Examina-Demo-2026"
+16	
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 1956
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 3
+		Medium: 2
+		High: 1
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 3
+		High: 2
+Files skipped (0):

@@ -1,0 +1,37 @@
+Scan run (UTC): 2026-12-15 15:37:26
+Tool: tests/test_fuzz.py (seeded random fuzzer, seed 404, 120 cases per target)
+
+Traceback (most recent call last):
+  File "D:\secure programming\eXamina\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "D:\secure programming\eXamina\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\secure programming\eXamina\01_Source_Code\examina\auth.py", line 167, in wrapper
+    return view(*args, **kwargs)
+  File "D:\secure programming\eXamina\01_Source_Code\examina\auth.py", line 181, in wrapper
+    return view(*args, **kwargs)
+  File "D:\secure programming\eXamina\01_Source_Code\examina\routes\exam.py", line 34, in lobby
+    exam = _student_exam(exam_id)
+  File "D:\secure programming\eXamina\01_Source_Code\examina\routes\exam.py", line 24, in _student_exam
+    exam = exams.exam_for_student(exam_id, g.user_id)
+  File "D:\secure programming\eXamina\01_Source_Code\examina\exams.py", line 92, in exam_for_student
+    return query("SELECT e.*, c.code, c.title AS course FROM exams e JOIN courses c ON c.id = e.course_id "
+                 "JOIN enrollments en ON en.course_id = e.course_id AND en.student_id = ? "
+                 "WHERE e.id = ? AND e.status != 'draft'", (student_id, exam_id), one=True)
+  File "D:\secure programming\eXamina\01_Source_Code\examina\db.py", line 36, in query
+    rows = get_db().execute(sql, params).fetchall()
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+OverflowError: Python int too large to convert to SQLite INTEGER
+=========================== short test summary info ===========================
+FAILED tests/test_fuzz.py::test_fuzz_url_ids - AssertionError: /exams/{} -> 500
+1 failed, 5 passed in 3.68s
+
+Reproduction:
+  GET /exams/0 404
+  GET /exams/-1 404
+  GET /exams/99999999999999999999999 500
+  GET /exams/abc 404
+  GET /exams/1.5 404
+  GET /exams/%2e%2e 404
+  GET /exams/1;DROP 404
