@@ -120,7 +120,7 @@ Security reports and the vulnerability policy: [`SECURITY.md`](SECURITY.md).
 
 | Name | Student ID | Lectures |
 |---|---|---|
-| Nourseen Tarek Mohamed (team leader) | 2301275 | L5, L6 |
+| Nourseen Tarek Mohamed | 2301275 | L5, L6 |
 | Malak Khaled Shetat | 2301244 | L3, L8 |
 | Ahmed Ibrahim Shibl | 2301008 | L4, L9 |
 | Moaz Mahmoud Elsayed | 2301304 | L7 |
