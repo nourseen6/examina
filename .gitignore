@@ -37,3 +37,6 @@ Thumbs.db
 # Local only: course material belongs to the instructor; notes are private
 06_Course_Materials/
 07_Notes/
+
+# Private working files (plans, study notes, team split): never on GitHub, never in the hand-in
+08_Private/

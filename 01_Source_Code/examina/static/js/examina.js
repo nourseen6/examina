@@ -214,6 +214,7 @@
   function countUp(el) {
     if (el.dataset.counted) return; el.dataset.counted = '1';
     var raw = el.textContent.trim();
+    if (/^\d{4}-\d{2}-\d{2}|^\d{1,2}:\d{2}/.test(raw)) return;   /* a date or a time is not a quantity */
     var m = raw.match(/^([−\-]?)(\d+(?:\.\d+)?)(.*)$/);
     if (!m || reduce) return;
     var sign = m[1], target = parseFloat(m[2]), rest = m[3], dec = (m[2].split('.')[1] || '').length;
