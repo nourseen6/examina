@@ -1,6 +1,6 @@
 id,origin,tool,location,cwe,title,severity,classification,detected_at,fixed_at,fix
 R1,real,Bandit B105,01_Source_Code/examina/seed.py:15,CWE-798,Demo password hard-coded in source,Low,TP,2026-12-15 15:37:31,,
-R2,real,Fuzzer,routes with <int:...> e.g. /exams/<id>,CWE-190,Unbounded integer in URL overflows SQLite and returns 500,Medium,TP,2026-12-15 15:37:31,,
+R2,real,Fuzzer,routes with <int:...> e.g. /exams/<id>,CWE-190,Unbounded integer in URL overflows SQLite and returns 500,Medium,TP,2026-12-15 15:37:31,2026-12-15 15:38:54,BoundedIntConverter caps URL integers at 2^31-1 (404 beyond)
 R3,real,Header check,all responses,CWE-693,Missing security headers (HSTS CSP X-Frame-Options nosniff Referrer-Policy Permissions-Policy),Medium,TP,2026-12-15 15:37:31,,
 R4,real,Header check,Server header,CWE-200,Server banner discloses Werkzeug and Python versions,Low,TP,2026-12-15 15:37:31,,
 R5,real,Manual review,all POST forms,CWE-352,No CSRF token on state-changing forms (SameSite=Lax only),Medium,TP,2026-12-15 15:37:31,,

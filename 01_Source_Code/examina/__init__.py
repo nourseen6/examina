@@ -8,6 +8,17 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from flask import Flask
+from werkzeug.routing import IntegerConverter
+
+
+class BoundedIntConverter(IntegerConverter):
+    """Lecture 4: every <int:...> in a URL must fit SQLite's integer. Werkzeug's
+    default accepts any number of digits, and 10**22 crashed the query with a 500
+    (finding R2, found by the fuzzer). Out-of-range IDs are now a plain 404."""
+
+    def __init__(self, url_map, *args, **kwargs):
+        kwargs.setdefault("max", 2**31 - 1)
+        super().__init__(url_map, *args, **kwargs)
 
 from . import auth, db, errors, exams
 from .config import build_config
@@ -19,6 +30,7 @@ def create_app(testing: bool = False, instance_path: Path | None = None, lab: bo
     instance_path = Path(instance_path or PROJECT_ROOT / "instance")
     app = Flask(__name__, instance_path=str(instance_path), instance_relative_config=False)
     app.config.update(build_config(instance_path, testing=testing))
+    app.url_map.converters["int"] = BoundedIntConverter
 
     _configure_logging(app)
     db.init_app(app)
