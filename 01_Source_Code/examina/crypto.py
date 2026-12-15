@@ -16,6 +16,8 @@ Key management:
 Used in Step 2 for the staff 2FA secrets, and in Step 5 for exam questions.
 """
 import base64
+import hashlib
+import hmac
 import os
 import re
 from pathlib import Path
@@ -31,14 +33,14 @@ class DecryptionError(Exception):
     """Wrong key, wrong owner, or the stored value was changed."""
 
 
-def _key_path(version: str) -> Path:
-    if not VERSION_RE.match(version):
+def _key_path(version: str, kind: str = "data") -> Path:
+    if not VERSION_RE.match(version) or kind not in ("data", "sign"):
         raise ValueError("bad key version")
-    return Path(current_app.config["KEY_DIR"]) / f"data_{version}.key"
+    return Path(current_app.config["KEY_DIR"]) / f"{kind}_{version}.key"
 
 
-def _load_key(version: str, create: bool = False) -> bytes:
-    path = _key_path(version)
+def _load_key(version: str, create: bool = False, kind: str = "data") -> bytes:
+    path = _key_path(version, kind)
     if path.exists():
         key = bytes.fromhex(path.read_text(encoding="ascii").strip())
     elif create:
@@ -74,3 +76,23 @@ def decrypt(token: str, purpose: str) -> str:
         raise
     except Exception as exc:  # InvalidTag, bad base64, bad format: all mean "do not trust it"
         raise DecryptionError("value could not be decrypted") from exc
+
+
+# ---------------------------------------------------------------- signatures (HMAC-SHA256)
+# A separate key from the encryption key: one key, one job. If one leaks, the
+# other still protects its own data (Lecture 6: key separation).
+
+def sign(message: str, purpose: str) -> str:
+    key = _load_key("v1", create=True, kind="sign")
+    data = f"{purpose}\n{message}".encode("utf-8")
+    return "v1:" + hmac.new(key, data, hashlib.sha256).hexdigest()
+
+
+def verify_signature(message: str, purpose: str, signature: str) -> bool:
+    try:
+        expected = sign(message, purpose)
+    except Exception:
+        return False
+    # compare_digest takes the same time whether the first or the last byte differs,
+    # so an attacker cannot guess a valid signature byte by byte from response times.
+    return hmac.compare_digest(expected, signature or "")

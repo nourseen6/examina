@@ -100,7 +100,11 @@ def finish_sign_in(user) -> None:
 
 def load_session() -> None:
     """Runs before every request: who is this browser, if anyone?"""
+    # Start every request from a clean state. Nothing from an earlier request,
+    # least of all a new session token, may leak into this response.
     g.user, g.user_id, g.auth_stage, g.session_hash = None, None, None, None
+    for leftover in ("new_session_token", "clear_session_cookie", "session_expired"):
+        g.pop(leftover, None)
     token = request.cookies.get(cookie_name())
     if not token or len(token) > 100:
         return

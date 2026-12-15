@@ -1,0 +1,27 @@
+{% extends "app.html" %}
+{% block title %}Users · eXamina{% endblock %}
+{% block page %}
+<section class="card">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-users"/></svg> Users</h3></div>
+  <form class="search" method="get" action="{{ url_for('admin.users') }}" role="search">
+    <svg class="ico"><use href="#i-search"/></svg>
+    <input class="input" name="q" maxlength="60" value="{{ q }}" placeholder="Search by name, email or university ID" aria-label="Search users">
+  </form>
+  <table class="table mt-14">
+    <thead><tr><th>Name</th><th>Email</th><th>ID</th><th>Role</th><th>2FA</th><th>Last sign-in (UTC)</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr><td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.university_id or '-' }}</td><td>{{ u.role }}</td>
+          <td>{{ 'On' if u.mfa_enabled else ('Not set' if u.role != 'student' else '-') }}</td><td>{{ (u.last_login_at or '-')[:16] }}</td>
+          <td>{% if u.id != g.user_id %}
+            <form method="post" action="{{ url_for('admin.set_active', user_id=u.id) }}" data-confirm="{{ 'Disable' if u.is_active else 'Enable' }} {{ u.email }}?">
+              <button class="btn btn-ghost btn-sm btn-square" type="submit">{{ 'Active · disable' if u.is_active else 'Disabled · enable' }}</button></form>
+          {% else %}<span class="chip">You</span>{% endif %}</td></tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">No users match "{{ q }}".</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="faint fs-13 mt-10">Disabling an account signs it out everywhere at once. At most 50 results are shown.</p>
+</section>
+{% endblock %}

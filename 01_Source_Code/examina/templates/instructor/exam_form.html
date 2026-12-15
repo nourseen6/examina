@@ -1,0 +1,35 @@
+{% extends "app.html" %}
+{% block title %}{{ 'Edit exam' if exam else 'New exam' }} · eXamina{% endblock %}
+{% block page %}
+<section class="card">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-edit"/></svg> {{ 'Edit "' ~ exam.title ~ '"' if exam else 'New exam' }}</h3></div>
+  {% if errors %}<div class="form-alert" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post" class="form-narrow mt-14">
+    <div class="field">
+      <label for="title">Title</label>
+      <input class="input" id="title" name="title" required minlength="3" maxlength="80" value="{{ form.title or '' }}" placeholder="Midterm exam">
+    </div>
+    <div class="field">
+      <label for="course_id">Course</label>
+      <select class="input" id="course_id" name="course_id" required>
+        {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if (form.course_id | string) == (c.id | string) }}>{{ c.code }} · {{ c.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="starts_at">Starts (Cairo time)</label>
+        <input class="input" id="starts_at" name="starts_at" type="datetime-local" required value="{{ form.starts_at or '' }}">
+      </div>
+      <div class="field">
+        <label for="duration_min">Duration (minutes, 5 to 180)</label>
+        <input class="input" id="duration_min" name="duration_min" type="number" min="5" max="180" required value="{{ form.duration_min or 60 }}">
+      </div>
+    </div>
+    <div class="toolbar mt-14">
+      <button class="btn btn-primary btn-square" type="submit">{{ 'Save changes' if exam else 'Create exam' }}</button>
+      <a class="btn btn-ghost btn-square" href="{{ url_for('instructor.exam_detail', exam_id=exam.id) if exam else url_for('dashboard.instructor') }}">Cancel</a>
+    </div>
+  </form>
+  <p class="faint fs-13 mt-14">A new exam starts as a draft. Students see it only after you publish it, and a published exam can no longer be changed.</p>
+</section>
+{% endblock %}

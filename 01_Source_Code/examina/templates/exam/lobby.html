@@ -1,0 +1,41 @@
+{% extends "app.html" %}
+{% block title %}{{ exam.title }} · eXamina{% endblock %}
+{% block page %}
+<section class="banner">
+  <div class="ribbon" aria-hidden="true"></div>
+  <div>
+    <span class="eyebrow">{{ exam.code }} · {{ exam.course }}</span>
+    <h1>{{ exam.title }}</h1>
+    <p>{{ count }} questions · {{ total }} marks · {{ exam.duration_min }} minutes · starts {{ exam.starts_at | local }} (Cairo time)</p>
+  </div>
+  <div class="banner-side">
+    <div class="mini-stat"><b>{{ exam.duration_min }}</b><span>Minutes</span></div>
+    <div class="mini-stat"><b>1</b><span>Attempt</span></div>
+  </div>
+</section>
+
+<section class="card">
+  {% if attempt and attempt.submitted_at %}
+    <div class="card-head"><h3><svg class="ico"><use href="#i-receipt"/></svg> Submitted</h3></div>
+    <p class="muted">You submitted this exam at {{ attempt.submitted_at | local }}. Your receipt code is <span class="mono">{{ attempt.receipt_code }}</span>.</p>
+    <a class="btn btn-primary btn-square mt-14" href="{{ url_for('exam.receipt', exam_id=exam.id) }}">View receipt</a>
+  {% elif phase == 'upcoming' %}
+    <div class="card-head"><h3><svg class="ico"><use href="#i-clock"/></svg> Opens in</h3></div>
+    <div class="countdown" data-countdown="{{ ((exam.starts_at | seconds_until)) }}"><div><b data-d>--</b><span>days</span></div><div><b data-h>--</b><span>hours</span></div><div><b data-m>--</b><span>min</span></div><div><b data-s>--</b><span>sec</span></div></div>
+    <p class="faint fs-13 mt-14">The exam opens by the server's clock. Changing the time on your device does not open it early.</p>
+  {% elif phase == 'open' %}
+    <div class="card-head"><h3><svg class="ico"><use href="#i-play"/></svg> The exam is open</h3></div>
+    <ul class="muted rules">
+      <li>You have <b>one attempt</b>. Starting it again takes you back to the same attempt.</li>
+      <li>Every answer is saved to the server as soon as you choose it.</li>
+      <li>The timer is the server's. When it ends, your saved answers are submitted automatically.</li>
+    </ul>
+    <form method="post" action="{{ url_for('exam.start', exam_id=exam.id) }}">
+      <button class="btn btn-primary btn-square mt-14" type="submit">{{ 'Continue my attempt' if attempt else 'Start exam' }} <svg class="ico"><use href="#i-arrow"/></svg></button>
+    </form>
+  {% else %}
+    <div class="card-head"><h3><svg class="ico"><use href="#i-lock"/></svg> Closed</h3></div>
+    <p class="muted">This exam has ended{% if not attempt %} and you did not take it{% endif %}.</p>
+  {% endif %}
+</section>
+{% endblock %}

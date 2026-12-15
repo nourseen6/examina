@@ -10,7 +10,7 @@ bp = Blueprint("public", __name__)
 def index():
     # Fixed SQL with no user input; counts only, no personal data on a public page.
     row = query(
-        "SELECT (SELECT COUNT(*) FROM exams) AS exams, "
+        "SELECT (SELECT COUNT(*) FROM exams WHERE status != 'draft') AS exams, "
         "(SELECT COUNT(*) FROM users WHERE role = 'student') AS students, "
         "(SELECT COUNT(*) FROM questions) AS questions, "
         "(SELECT COUNT(*) FROM security_log) AS events",

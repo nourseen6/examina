@@ -72,3 +72,55 @@ def totp_code(value) -> str:
     if not TOTP_CODE_RE.match(value):
         raise ValidationError("Enter the 6-digit code from your authenticator app.")
     return value
+
+
+# ---------------------------------------------------------------- Step 3: exams, questions, search
+
+TITLE_RE = re.compile(r"^[A-Za-z0-9ء-ي][A-Za-z0-9ء-ي .,:()'&/-]{2,79}$")
+DATETIME_LOCAL_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$", re.ASCII)
+INT_RE = re.compile(r"^-?[0-9]{1,6}$", re.ASCII)
+
+
+def exam_title(value) -> str:
+    value = " ".join(clean_text(value, 80).split())
+    if not TITLE_RE.match(value):
+        raise ValidationError("Title: 3 to 80 letters, digits, spaces and . , : ( ) ' & / - only.")
+    return value
+
+
+def int_in_range(value, low: int, high: int, label: str) -> int:
+    """Lecture 3 and 4: a number must be a number, and inside its range, before any use.
+    The regex caps the digits, so a 5000-digit number is refused before int() runs."""
+    if isinstance(value, bool):          # True is an int in Python: refuse it explicitly
+        raise ValidationError(f"{label} must be a whole number.")
+    if isinstance(value, int):
+        number = value
+    else:
+        text = clean_text(value, 7)
+        if not INT_RE.match(text):
+            raise ValidationError(f"{label} must be a whole number.")
+        number = int(text)
+    if not low <= number <= high:
+        raise ValidationError(f"{label} must be between {low} and {high}.")
+    return number
+
+
+def local_datetime(value) -> str:
+    """The HTML datetime-local format, e.g. 2026-12-20T10:00."""
+    value = clean_text(value, 16)
+    if not DATETIME_LOCAL_RE.match(value):
+        raise ValidationError("Choose a valid start date and time.")
+    return value
+
+
+def question_text(value, label: str = "Question", max_len: int = 500) -> str:
+    value = clean_text(value, max_len)
+    if len(value) < 1 or (label == "Question" and len(value) < 5):
+        raise ValidationError(f"{label} is too short.")
+    return value
+
+
+def search_query(value) -> str:
+    """Search text: short, plain. It is always passed to SQL as a parameter."""
+    value = " ".join(clean_text(value or "", 60).split())
+    return value

@@ -1,0 +1,23 @@
+{% extends "app.html" %}
+{% block title %}Attempts · {{ exam.title }} · eXamina{% endblock %}
+{% block page %}
+<section class="card">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-chart"/></svg> {{ exam.title }}: attempts</h3>
+    <a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('instructor.exam_detail', exam_id=exam.id) }}">Back to exam</a></div>
+  <p class="faint fs-13">Each receipt is checked again now against what the database holds. "Changed" means the answers or score were edited after submission.</p>
+  {% if attempts %}
+  <table class="table">
+    <thead><tr><th>Student</th><th>ID</th><th>Submitted (Cairo)</th><th>Score</th><th>Receipt</th><th>Integrity</th></tr></thead>
+    <tbody>
+    {% for a in attempts %}
+      <tr><td>{{ a.full_name }}</td><td>{{ a.university_id }}</td><td>{{ a.submitted_at | local if a.submitted_at else 'In progress' }}</td>
+          <td>{{ a.score if a.score is not none else '-' }} / {{ total }}</td><td class="mono">{{ a.receipt_code or '-' }}</td>
+          <td>{% if a.submitted_at %}<span class="chip {{ 'green' if a.receipt_ok else 'red' }}">{{ 'Matches' if a.receipt_ok else 'Changed' }}</span>{% else %}-{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No attempts yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

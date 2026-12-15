@@ -600,3 +600,25 @@ p { margin: 0; }
 .side-button { width: 100%; border: 0; background: transparent; font: inherit; cursor: pointer; text-align: left; }
 .table.log td { font-size: 12.5px; }
 .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+/* ---------- Step 3 helpers (no inline styles anywhere: CSP in Step 5) ---------- */
+.wordmark-sm { font-size: 20px; }
+.vsep { width: 1px; height: 28px; background: var(--line-strong); }
+.grow { flex: 1; }
+.aside-stack { display: grid; gap: 18px; align-content: start; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.pad-18 { padding: 18px; }
+.fs-12 { font-size: 12px; }
+.fs-13 { font-size: 13px; }
+.h-small { font-size: 14px; margin-bottom: 10px; display: flex; gap: 8px; align-items: center; }
+.list-row.two-col { grid-template-columns: 1fr auto; padding: 8px 0; }
+.list-row.q-row { grid-template-columns: auto 1fr auto; }
+a.qbtn { display: grid; place-items: center; text-decoration: none; }
+button.option { width: 100%; text-align: left; color: inherit; font: inherit; }
+.correct-opt { color: var(--green); font-weight: 600; }
+.form-narrow { max-width: 640px; }
+.rules { padding-left: 20px; line-height: 1.9; }
+textarea.input { height: auto; padding-top: 12px; resize: vertical; }
+select.input { appearance: auto; }
+.toolbar form { display: inline; }

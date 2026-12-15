@@ -9,7 +9,7 @@ from pathlib import Path
 
 from flask import Flask
 
-from . import auth, db, errors
+from . import auth, db, errors, exams
 from .config import build_config
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -29,12 +29,19 @@ def create_app(testing: bool = False, instance_path: Path | None = None) -> Flas
     app.after_request(auth.update_cookie)
     auth.limiter.init_app(app)
 
+    from .routes.admin import bp as admin_bp
     from .routes.auth import bp as auth_bp
     from .routes.dashboard import bp as dashboard_bp
+    from .routes.exam import bp as exam_bp
+    from .routes.instructor import bp as instructor_bp
     from .routes.public import bp as public_bp
-    app.register_blueprint(public_bp)
-    app.register_blueprint(auth_bp)
-    app.register_blueprint(dashboard_bp)
+    for blueprint in (public_bp, auth_bp, dashboard_bp, instructor_bp, exam_bp, admin_bp):
+        app.register_blueprint(blueprint)
+
+    # Times are stored in UTC and shown in Cairo time.
+    app.add_template_filter(exams.show_local, "local")
+    app.add_template_filter(lambda utc: max(0, int((exams.parse_utc(utc) - exams.utc_now()).total_seconds())),
+                            "seconds_until")
 
     return app
 

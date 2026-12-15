@@ -1,0 +1,23 @@
+{% extends "app.html" %}
+{% block title %}Search · eXamina{% endblock %}
+{% block page %}
+<section class="card">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-search"/></svg> Search exams</h3></div>
+  <form class="search" method="get" action="{{ url_for('dashboard.search') }}" role="search">
+    <svg class="ico"><use href="#i-search"/></svg>
+    <input class="input" name="q" maxlength="60" value="{{ q }}" placeholder="Exam title, course code or course name" aria-label="Search exams" autofocus>
+  </form>
+  {% if q %}
+  {# Lecture 3/8: the search text is shown back through Jinja's autoescaping, so <script> stays text. #}
+  <p class="muted mt-14">{{ results | length }} result{{ 's' if results | length != 1 }} for "<b>{{ q }}</b>"</p>
+  <div class="list mt-10">
+    {% for r in results %}
+    <div class="list-row two-col">
+      <div><b>{{ r.title }}</b><small>{{ r.code }} · {{ r.starts_at | local }}</small></div>
+      <a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('exam.lobby', exam_id=r.id) if g.user.role == 'student' else url_for('instructor.exam_detail', exam_id=r.id) }}">Open</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

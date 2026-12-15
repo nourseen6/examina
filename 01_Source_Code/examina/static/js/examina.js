@@ -72,29 +72,84 @@
     tick(); setInterval(tick, 1000);
   });
 
-  /* Exam timer: data-timer="seconds" shows mm:ss */
+  /* Exam timer: data-timer="seconds" shows mm:ss. data-left (set by the resync) corrects drift. */
   document.querySelectorAll('[data-timer]').forEach(function (el) {
-    var left = parseInt(el.getAttribute('data-timer'), 10);
+    var left = parseInt(el.getAttribute('data-timer'), 10), fired = false;
     function tick() {
+      if (el.hasAttribute('data-left')) { left = parseInt(el.getAttribute('data-left'), 10); el.removeAttribute('data-left'); }
+      if (left < 0) left = 0;
       var mm = Math.floor(left / 60), ss = left % 60;
       el.textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+      if (left === 0 && !fired) {
+        fired = true;
+        var f = document.querySelector('[data-submit-form]');
+        if (f) f.submit();
+      }
       if (left > 0) left -= 1;
     }
     tick(); setInterval(tick, 1000);
   });
 
-  /* ---------- Exam options ---------- */
-  document.querySelectorAll('.options').forEach(function (group) {
-    group.addEventListener('click', function (e) {
-      var opt = e.target.closest('.option');
-      if (!opt) return;
-      group.querySelectorAll('.option').forEach(function (o) { o.classList.remove('selected'); o.setAttribute('aria-checked', 'false'); });
-      opt.classList.add('selected'); opt.setAttribute('aria-checked', 'true');
-      var saved = document.querySelector('[data-saved]');
-      if (saved) { saved.textContent = 'Saving…'; setTimeout(function () { saved.textContent = 'Saved just now'; }, 600); }
-      var cur = document.querySelector('.qbtn.current');
-      if (cur) cur.classList.add('done');
+  /* ---------- Exam room: real autosave to the server (Step 3) ---------- */
+  var room = document.querySelector('.exam-room[data-save-url]');
+  if (room) {
+    var savedEl = room.querySelector('[data-saved]'), answeredEl = room.querySelector('[data-answered]');
+    var submitForm = room.querySelector('[data-submit-form]');
+    var total = room.querySelectorAll('.qbtn').length;
+    function say(t) { if (savedEl) savedEl.textContent = t; }
+    function timeUp() { say('Time is up. Submitting…'); if (submitForm) submitForm.submit(); }
+    room.querySelectorAll('.options').forEach(function (group) {
+      group.addEventListener('click', function (e) {
+        var opt = e.target.closest('.option'); if (!opt) return;
+        var previous = group.querySelector('.option.selected');
+        group.querySelectorAll('.option').forEach(function (o) { o.classList.remove('selected'); o.setAttribute('aria-checked', 'false'); });
+        opt.classList.add('selected'); opt.setAttribute('aria-checked', 'true');
+        say('Saving…');
+        fetch(room.getAttribute('data-save-url'), {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ question_id: parseInt(room.getAttribute('data-question'), 10),
+                                 option: parseInt(opt.getAttribute('data-option'), 10) })
+        }).then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
+          .then(function (res) {
+            if (res.body.ok) {
+              say('Saved to the server');
+              var cur = room.querySelector('.qbtn.current'); if (cur) cur.classList.add('done');
+              if (answeredEl) answeredEl.textContent = res.body.saved;
+              var bar = room.querySelector('[data-progress]');
+              if (bar && total) bar.style.width = Math.round(res.body.saved * 100 / total) + '%';
+            } else if (res.status === 409) { timeUp(); }
+            else { say(res.body.error || 'Not saved. Try again.'); restore(); }
+          })
+          .catch(function () { say('Not saved: check your connection'); restore(); });
+        function restore() {
+          opt.classList.remove('selected'); opt.setAttribute('aria-checked', 'false');
+          if (previous) { previous.classList.add('selected'); previous.setAttribute('aria-checked', 'true'); }
+        }
+      });
     });
+    /* The browser timer only displays. The server's clock decides; resync every 30 s. */
+    var timerEl = room.querySelector('[data-timer]');
+    setInterval(function () {
+      fetch(room.getAttribute('data-timer-url'), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j.ok && timerEl) timerEl.setAttribute('data-left', j.seconds_left); if (j.ok && j.seconds_left <= 0) timeUp(); })
+        .catch(function () {});
+    }, 30000);
+    if (submitForm) submitForm.addEventListener('submit', function (e) {
+      /* form.submit() from the timer skips this event, so only a click asks */
+      if (!window.confirm('Submit the exam now? You cannot change your answers after this.')) e.preventDefault();
+    });
+  }
+
+  /* Progress bars: width comes from a data attribute (no inline styles: Content-Security-Policy) */
+  document.querySelectorAll('[data-progress]').forEach(function (bar) {
+    bar.style.width = Math.max(0, Math.min(100, parseInt(bar.getAttribute('data-progress'), 10) || 0)) + '%';
+  });
+
+  /* Confirm before destructive actions: <form data-confirm="..."> */
+  document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+    f.addEventListener('submit', function (e) { if (!window.confirm(f.getAttribute('data-confirm'))) e.preventDefault(); });
   });
 
   /* ---------- OTP inputs auto-advance ---------- */

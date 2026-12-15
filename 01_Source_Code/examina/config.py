@@ -55,6 +55,7 @@ def build_config(instance_path: Path, testing: bool = False) -> dict:
         "LOCKOUT_MINUTES": 15,
         "LOGIN_RATE_LIMIT": "10 per minute",
         "SIGNUP_RATE_LIMIT": "5 per minute",
+        "API_RATE_LIMIT": "60 per minute",          # autosave: about one save a second at most
         "RATELIMIT_STORAGE_URI": "memory://",
         # Lecture 6: bcrypt work factor. 12 = about 0.25 s per guess for an attacker.
         # Tests use 4 only to run fast; a test checks the real app uses 12.

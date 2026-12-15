@@ -6,23 +6,26 @@
   <div>
     <span class="eyebrow">Instructor</span>
     <h1>Welcome, {{ g.user.full_name }}</h1>
-    <p>Your exams and their questions. Only you and the admin can see this page.</p>
+    <p>Your exams and their questions. Other instructors cannot open them, even with the link.</p>
   </div>
   <div class="banner-side">
     <div class="mini-stat"><b>{{ exams | length }}</b><span>Exams</span></div>
     <div class="mini-stat"><b>{{ exams | sum(attribute='questions') }}</b><span>Questions</span></div>
+    <div class="mini-stat"><b>{{ exams | sum(attribute='attempts') }}</b><span>Attempts</span></div>
   </div>
 </section>
 
 <section class="card">
-  <div class="card-head"><h3><svg class="ico"><use href="#i-book"/></svg> My exams</h3></div>
+  <div class="card-head"><h3><svg class="ico"><use href="#i-book"/></svg> My exams</h3>
+    <a class="btn btn-primary btn-sm btn-square" href="{{ url_for('instructor.new_exam') }}"><svg class="ico ico-16"><use href="#i-plus"/></svg> New exam</a></div>
   {% if exams %}
   <table class="table">
-    <thead><tr><th>Course</th><th>Exam</th><th>Starts (UTC)</th><th>Duration</th><th>Questions</th><th>Status</th></tr></thead>
+    <thead><tr><th>Course</th><th>Exam</th><th>Starts (Cairo)</th><th>Duration</th><th>Questions</th><th>Status</th><th></th></tr></thead>
     <tbody>
     {% for e in exams %}
-      <tr><td>{{ e.code }}</td><td>{{ e.title }}</td><td>{{ e.starts_at[:16] }}</td><td>{{ e.duration_min }} min</td><td>{{ e.questions }}</td>
-          <td><span class="chip">{{ e.status | replace('_', ' ') | capitalize }}</span></td></tr>
+      <tr><td>{{ e.code }}</td><td>{{ e.title }}</td><td>{{ e.starts_at | local }}</td><td>{{ e.duration_min }} min</td><td>{{ e.questions }}</td>
+          <td><span class="chip {{ 'amber' if e.status == 'draft' else 'green' if e.status == 'results_out' else 'blue' }}">{{ e.status | replace('_', ' ') | capitalize }}</span></td>
+          <td><a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('instructor.exam_detail', exam_id=e.id) }}">Open</a></td></tr>
     {% endfor %}
     </tbody>
   </table>

@@ -6,22 +6,28 @@
   <div>
     <span class="eyebrow">Student</span>
     <h1>Welcome, {{ g.user.full_name.split()[0] }}</h1>
-    <p>Your exams for this term. Each one opens only at its start time.</p>
+    <p>Your exams for this term. Each one opens only at its start time, by the server's clock.</p>
   </div>
   <div class="banner-side">
     <div class="mini-stat"><b>{{ exams | length }}</b><span>Exams this term</span></div>
+    <div class="mini-stat"><b>{{ exams | selectattr('submitted_at') | list | length }}</b><span>Submitted</span></div>
   </div>
 </section>
 
 <section class="card">
-  <div class="card-head"><h3><svg class="ico"><use href="#i-calendar"/></svg> My exams</h3></div>
+  <div class="card-head"><h3><svg class="ico"><use href="#i-calendar"/></svg> My exams</h3>
+    <a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('dashboard.search') }}"><svg class="ico ico-16"><use href="#i-search"/></svg> Search</a></div>
   {% if exams %}
   <table class="table">
-    <thead><tr><th>Course</th><th>Exam</th><th>Starts (UTC)</th><th>Duration</th><th>Status</th></tr></thead>
+    <thead><tr><th>Course</th><th>Exam</th><th>Starts (Cairo)</th><th>Duration</th><th>Status</th><th></th></tr></thead>
     <tbody>
     {% for e in exams %}
-      <tr><td>{{ e.code }} · {{ e.course }}</td><td>{{ e.title }}</td><td>{{ e.starts_at[:16] }}</td><td>{{ e.duration_min }} min</td>
-          <td><span class="chip {{ 'green' if e.status == 'results_out' else 'blue' }}">{{ 'Results out' if e.status == 'results_out' else 'Scheduled' }}</span></td></tr>
+      <tr><td>{{ e.code }} · {{ e.course }}</td><td>{{ e.title }}</td><td>{{ e.starts_at | local }}</td><td>{{ e.duration_min }} min</td>
+          <td>{% if e.submitted_at %}<span class="chip green">{{ 'Score ' ~ e.score ~ ' / ' ~ e.total if e.status == 'results_out' else 'Submitted' }}</span>
+              {% elif e.phase == 'open' %}<span class="chip amber">Open now</span>
+              {% elif e.phase == 'upcoming' %}<span class="chip blue">Scheduled</span>
+              {% else %}<span class="chip">Closed</span>{% endif %}</td>
+          <td><a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('exam.lobby', exam_id=e.id) }}">{{ 'Receipt' if e.submitted_at else 'Start' if e.phase == 'open' else 'Details' }}</a></td></tr>
     {% endfor %}
     </tbody>
   </table>

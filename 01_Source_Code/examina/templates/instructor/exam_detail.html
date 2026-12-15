@@ -1,0 +1,68 @@
+{% extends "app.html" %}
+{% block title %}{{ exam.title }} · eXamina{% endblock %}
+{% block page %}
+<section class="banner">
+  <div class="ribbon" aria-hidden="true"></div>
+  <div>
+    <span class="eyebrow">{{ exam.code }} · {{ exam.course }}</span>
+    <h1>{{ exam.title }}</h1>
+    <p>Starts {{ exam.starts_at | local }} (Cairo) · {{ exam.duration_min }} minutes · {{ questions | length }} questions · {{ total }} marks</p>
+  </div>
+  <div class="banner-side">
+    <span class="chip {{ 'amber' if exam.status == 'draft' else 'green' if exam.status == 'results_out' else 'blue' }}">{{ exam.status | replace('_', ' ') | capitalize }} · {{ phase }}</span>
+  </div>
+</section>
+
+{% if errors %}<div class="form-alert" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+
+<section class="card">
+  <div class="toolbar">
+    {% if exam.status == 'draft' %}
+      <a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('instructor.edit_exam', exam_id=exam.id) }}"><svg class="ico ico-16"><use href="#i-edit"/></svg> Edit details</a>
+      <form method="post" action="{{ url_for('instructor.publish', exam_id=exam.id) }}"><button class="btn btn-primary btn-sm btn-square" type="submit" {{ 'disabled' if not questions }}>Publish to students</button></form>
+      <form method="post" action="{{ url_for('instructor.delete_exam', exam_id=exam.id) }}" data-confirm="Delete this draft exam and its questions?"><button class="btn btn-ghost btn-sm btn-square" type="submit">Delete draft</button></form>
+    {% elif exam.status == 'published' and phase == 'closed' %}
+      <form method="post" action="{{ url_for('instructor.release_results', exam_id=exam.id) }}"><button class="btn btn-primary btn-sm btn-square" type="submit">Release results</button></form>
+    {% endif %}
+    {% if exam.status != 'draft' %}<a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('instructor.results', exam_id=exam.id) }}"><svg class="ico ico-16"><use href="#i-chart"/></svg> Attempts and receipts</a>{% endif %}
+  </div>
+  {% if exam.status != 'draft' %}<p class="faint fs-13 mt-10">Published exams are locked: questions cannot be changed once students can see the exam.</p>{% endif %}
+</section>
+
+<section class="card" id="questions">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-book"/></svg> Questions</h3></div>
+  {% for q in questions %}
+  <div class="list-row q-row">
+    <span class="chip">{{ q.position }}</span>
+    <div><b>{{ q.body }}</b>
+      <small>{% for o in q.options %}<span class="{{ 'correct-opt' if loop.index == q.correct }}">{{ 'ABCD'[loop.index0] }}. {{ o }}</span>{% if not loop.last %} · {% endif %}{% endfor %} · {{ q.marks }} mark{{ 's' if q.marks != 1 }}</small></div>
+    {% if exam.status == 'draft' %}
+    <form method="post" action="{{ url_for('instructor.delete_question', exam_id=exam.id, question_id=q.id) }}"><button class="btn btn-ghost btn-sm btn-square" type="submit">Remove</button></form>
+    {% else %}<span></span>{% endif %}
+  </div>
+  {% else %}
+  <p class="muted">No questions yet.</p>
+  {% endfor %}
+
+  {% if exam.status == 'draft' %}
+  <h3 class="h-small mt-26">Add a question</h3>
+  <form method="post" action="{{ url_for('instructor.add_question', exam_id=exam.id) }}">
+    <div class="field"><label for="body">Question</label>
+      <textarea class="input" id="body" name="body" required minlength="5" maxlength="500" rows="3">{{ form.body or '' }}</textarea></div>
+    <div class="form-row">
+      {% for i in range(1, 5) %}
+      <div class="field"><label for="option_{{ i }}">Option {{ 'ABCD'[i - 1] }}</label>
+        <input class="input" id="option_{{ i }}" name="option_{{ i }}" required maxlength="200" value="{{ form['option_' ~ i] or '' }}"></div>
+      {% endfor %}
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="correct_option">Correct option</label>
+        <select class="input" id="correct_option" name="correct_option">{% for i in range(1, 5) %}<option value="{{ i }}">{{ 'ABCD'[i - 1] }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="marks">Marks (1 to 100)</label>
+        <input class="input" id="marks" name="marks" type="number" min="1" max="100" value="{{ form.marks or 1 }}" required></div>
+    </div>
+    <button class="btn btn-primary btn-square" type="submit"><svg class="ico"><use href="#i-plus"/></svg> Add question</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

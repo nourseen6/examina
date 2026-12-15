@@ -1,0 +1,64 @@
+{% extends "root.html" %}
+{% block title %}{{ exam.title }} · eXamina{% endblock %}
+{% block body %}
+{# The room gets questions and options only. Correct answers never reach the browser. #}
+<div class="exam-room" data-exam="{{ exam.id }}" data-question="{{ question.id }}"
+     data-save-url="{{ url_for('exam.api_save_answer', exam_id=exam.id) }}"
+     data-timer-url="{{ url_for('exam.api_timer', exam_id=exam.id) }}">
+  <header class="exam-top">
+    <span class="wordmark wordmark-sm" data-wordmark>eXamina</span>
+    <span class="vsep"></span>
+    <div class="title">{{ exam.course }} · {{ exam.title }}<small>{{ exam.code }} · Attempt 1 of 1 · {{ g.user.university_id }}</small></div>
+    <span class="spacer grow"></span>
+    <span class="saved"><svg class="ico ico-16"><use href="#i-check"/></svg><span data-saved>{{ 'Answer saved' if question.id in answers else 'Choose an answer' }}</span></span>
+    <div class="timer" role="timer" aria-label="Time left"><svg class="ico"><use href="#i-clock"/></svg><div><small>Time left</small><b data-timer="{{ seconds_left }}">--:--</b></div></div>
+    <form method="post" action="{{ url_for('exam.submit', exam_id=exam.id) }}" data-submit-form>
+      <button class="btn btn-primary btn-sm btn-square" type="submit">Submit exam</button>
+    </form>
+  </header>
+
+  <div class="exam-body">
+    <aside class="aside-stack">
+      <section class="card">
+        <div class="card-head mb-12"><h3>Questions</h3><span class="faint fs-13"><span data-answered>{{ answers | length }}</span> / {{ questions | length }} answered</span></div>
+        <div class="progress mb-16"><i data-progress="{{ (answers | length) * 100 // (questions | length) }}"></i></div>
+        <nav class="qnav-grid" aria-label="Questions">
+          {% for q in questions %}
+          <a class="qbtn {{ 'current' if loop.index == number else 'done' if q.id in answers }}" href="{{ url_for('exam.room', exam_id=exam.id, q=loop.index) }}"{% if loop.index == number %} aria-current="true"{% endif %}>{{ loop.index }}</a>
+          {% endfor %}
+        </nav>
+      </section>
+      <section class="card pad-18">
+        <h3 class="h-small"><svg class="ico ico-16"><use href="#i-shield"/></svg> Exam integrity</h3>
+        <div class="list fs-13">
+          <div class="list-row two-col"><span class="muted">Clock</span><span class="chip">Server time</span></div>
+          <div class="list-row two-col"><span class="muted">Answers</span><span class="chip green">Saved on the server</span></div>
+          <div class="list-row two-col"><span class="muted">Grading</span><span class="chip">On the server</span></div>
+        </div>
+        <p class="faint fs-12 mt-10">When the time ends, the answers you saved are submitted automatically.</p>
+      </section>
+    </aside>
+
+    <section class="card question">
+      <div class="watermark" aria-hidden="true">{% for _ in range(12) %}<span>{{ g.user.university_id }}</span>{% endfor %}</div>
+      <div class="q-meta">
+        <span class="eyebrow">Question {{ number }} of {{ questions | length }}</span>
+        <span class="chip">{{ question.marks }} mark{{ 's' if question.marks != 1 }}</span>
+      </div>
+      <h2>{{ question.body }}</h2>
+      <div class="options" role="radiogroup" aria-label="Answer options">
+        {% for opt in question.options %}
+        <button type="button" class="option {{ 'selected' if answers.get(question.id) == loop.index }}" role="radio"
+                aria-checked="{{ 'true' if answers.get(question.id) == loop.index else 'false' }}" data-option="{{ loop.index }}">
+          <span class="key">{{ 'ABCD'[loop.index0] }}</span><span>{{ opt }}</span></button>
+        {% endfor %}
+      </div>
+      <div class="q-foot">
+        {% if number > 1 %}<a class="btn btn-ghost btn-square" href="{{ url_for('exam.room', exam_id=exam.id, q=number - 1) }}">← Previous</a>{% else %}<span></span>{% endif %}
+        <span class="integrity"><svg class="ico ico-14"><use href="#i-lock"/></svg> Saved to the server each time you choose</span>
+        {% if number < questions | length %}<a class="btn btn-primary btn-square" href="{{ url_for('exam.room', exam_id=exam.id, q=number + 1) }}">Next question <svg class="ico"><use href="#i-arrow"/></svg></a>{% else %}<span></span>{% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "app.html" %}
+{% block title %}Receipt · {{ exam.title }} · eXamina{% endblock %}
+{% block page %}
+<section class="banner">
+  <div class="ribbon" aria-hidden="true"></div>
+  <div>
+    <span class="eyebrow">Submission receipt</span>
+    <h1>{{ exam.title }} submitted</h1>
+    <p>Keep this code. It proves what you submitted and when. If anyone changes your answers or your score later, the signature stops matching.</p>
+  </div>
+  <div class="banner-side"><div class="seal"><span>✓</span></div></div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h3><svg class="ico"><use href="#i-receipt"/></svg> Receipt</h3>
+    <span class="chip {{ 'green' if valid else 'red' }}">{{ 'Signature valid' if valid else 'Signature does not match' }}</span></div>
+  <div class="receipt">
+    <div class="row"><span class="k">Receipt code</span><span class="v">{{ attempt.receipt_code }}</span></div>
+    <div class="row"><span class="k">Student</span><span class="v">{{ g.user.full_name }} · {{ g.user.university_id }}</span></div>
+    <div class="row"><span class="k">Exam</span><span class="v">{{ exam.code }} · {{ exam.title }}</span></div>
+    <div class="row"><span class="k">Submitted (Cairo)</span><span class="v">{{ attempt.submitted_at | local }}</span></div>
+    <div class="row"><span class="k">Answered</span><span class="v">{{ answered }} of {{ count }}</span></div>
+    <div class="row"><span class="k">Score</span><span class="v">{% if exam.status == 'results_out' %}{{ attempt.score }} / {{ total }}{% else %}Shown when your instructor releases the results{% endif %}</span></div>
+    <div class="row"><span class="k">Answers fingerprint (SHA-256)</span><span class="v">{{ attempt.receipt_hash }}</span></div>
+    <div class="row"><span class="k">Server signature (HMAC-SHA256)</span><span class="v">{{ attempt.receipt_sig[:27] }}…</span></div>
+  </div>
+</section>
+{% endblock %}

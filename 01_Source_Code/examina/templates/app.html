@@ -8,8 +8,16 @@
       <span class="crest crest-sm"><img src="{{ url_for('static', filename='img/rst-university-logo.jpg') }}" alt="RST"></span>
       <span class="wordmark" data-wordmark>eXamina</span>
     </a>
-    <a class="side-link active" href="{{ url_for('dashboard.home') }}"><svg class="ico"><use href="#i-dashboard"/></svg> Dashboard</a>
-    {% block sidelinks %}{% endblock %}
+    {% set ep = request.endpoint or '' %}
+    <a class="side-link {{ 'active' if ep.startswith('dashboard.') and ep != 'dashboard.search' }}" href="{{ url_for('dashboard.home') }}"><svg class="ico"><use href="#i-dashboard"/></svg> Dashboard</a>
+    {% if role == 'instructor' %}
+    <a class="side-link {{ 'active' if ep.startswith('instructor.') }}" href="{{ url_for('instructor.new_exam') }}"><svg class="ico"><use href="#i-plus"/></svg> New exam</a>
+    {% endif %}
+    {% if role == 'admin' %}
+    <a class="side-link {{ 'active' if ep.startswith('admin.') }}" href="{{ url_for('admin.users') }}"><svg class="ico"><use href="#i-users"/></svg> Users</a>
+    {% else %}
+    <a class="side-link {{ 'active' if ep == 'dashboard.search' }}" href="{{ url_for('dashboard.search') }}"><svg class="ico"><use href="#i-search"/></svg> Search</a>
+    {% endif %}
     <div class="side-foot">
       <div class="quote-card"><p>"Integrity is doing it right when no one is watching."</p></div>
       <form method="post" action="{{ url_for('auth.logout') }}">
