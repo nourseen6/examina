@@ -184,6 +184,7 @@ Each lecture below has four parts:
   2. Fix them.
   3. Re-run the scans.
   4. Report the metrics before and after: findings count, FPR, defect density per KLOC, and MTTR.
+- **Known ground truth from the Security Lab** (see section 3): the lab holds seeded vulnerabilities that we know in advance. Running Bandit and ZAP on it gives a real SAST detection rate, a real combined SAST + DAST coverage and a list of what each tool missed. Seeded findings and real findings are always reported separately.
 - A DevSecOps pipeline **plan**: the gates on each pull request. The L5 lab says a hypothetical pipeline is acceptable.
 
 **Tests:**
@@ -476,6 +477,7 @@ Estimates assume Nourseen and Claude build together. Team members join when they
 | **1** | **Base app**: Flask app, SQLite schema and fictional seed data, templates from the prototype, error handlers, security log, HTTPS with a local certificate | Function, L3, L9 | 2 h |
 | **2** | **Accounts**: sign-up with allow lists, bcrypt, password policy, login with rate limit and lockout, sessions, logout, RBAC, TOTP for staff | L6, L3 | 2.5 h |
 | **3** | **Exam features**: instructor CRUD for exams and questions, search, student dashboard, exam room with server timer and autosave API, submission, automatic grading, results, admin users page and log view | Function, L8 API, L4 bounds | 3.5 h |
+| **Lab** | **eXamina Security Lab** (first version): 6 capture-the-flag challenges with seeded vulnerabilities, flags, a "What happened?" page per challenge, solved challenges saved per user. Details below. | L5 metrics, demo for every lecture | 2 h |
 | **4** | **Files**: upload and download with checks, temp file then atomic move, path checks, permissions, integrity hash | L7, L9 | 1.5 h |
 | **5** | **Hardening**: CSRF, CSP and headers, API rate limits, request limits, encryption of questions, safe JSON and PDF parsing, the dependency check button | L8, L9, L6 | 1.5 h |
 | **6** | **Memory safety**: limits inside the app, plus the C exercise with ASan evidence | L4 | 1.5 h |
@@ -484,7 +486,48 @@ Estimates assume Nourseen and Claude build together. Team members join when they
 | **9** | **Reports**: Technical Report PDF and Security Testing Report PDF | Docs | 3 h |
 | **10** | **Hand-in**: presentation, contributions PDF, `README.txt` with demo accounts, ZIP with the exact names, final checklist, team study session | Presentation | 1.5 h |
 
-**Total: about 21 hours.** That is tight for two days, so Extras start only after Step 8 passes.
+**Total: about 23 hours.** That is tight for two days, so Extras start only after Step 8 passes. If time runs short, the Lab shrinks before any graded step does.
+
+### eXamina Security Lab
+
+A training range inside eXamina, built like the capture-the-flag (CTF) platforms security people practise on. It is **intentionally vulnerable and says so**: that is what makes it safe, honest and usable for teaching. The doctor can reuse it in future runs of CSS404.
+
+**What a student sees:**
+1. **A list of challenges.** Each has a name, a difficulty and the lecture it belongs to. Example: "The search that tells everything", easy, Lecture 8. Goal: make the search show students it should hide.
+2. **A flag.** When the attack works, the page reveals a secret code such as `EXAMINA{...}`. The student submits it, and the challenge counts as solved. This proves the attack really worked.
+3. **A "What happened?" page**, unlocked after solving:
+   - The vulnerable code next to the secure code, the way the doctor teaches.
+   - The root cause: why the flaw existed.
+   - How the real eXamina blocks the same attack.
+   - The CWE number.
+4. **Progress.** Students log in with their eXamina account and see which challenges they solved.
+
+**The six challenges (first version):**
+
+| Lecture | Seeded vulnerability | Expected to be found by |
+|---|---|---|
+| 3 | Sign-up that validates only in the browser | Manual attack |
+| 4 | The vulnerable C programs from Step 6 | ASan |
+| 6 | Passwords stored as unsalted MD5, and a secret key written in the code | Bandit |
+| 7 | File download that accepts `../../` | ZAP or manual attack |
+| 8 | Search with SQL injection and XSS | Bandit and ZAP |
+| 9 | Import that uses `pickle` or `eval` | Bandit |
+
+**Safety rules:**
+- Off by default. It runs only with `run.py --lab`, on 127.0.0.1. A normal run returns 404 for `/lab`, and a test checks that.
+- A red banner on every lab page: "Intentionally vulnerable, for training only."
+- Its own database with fictional data, so an attack can never touch the real one.
+- Its own folder, `01_Source_Code/examina/lab/`. Every seeded flaw has a comment with its ID and CWE.
+- Reports always separate **seeded** findings from **real** ones.
+
+**Built to be extended:** one challenge is one file (its routes, flag, and "What happened?" text). Adding a challenge does not touch the rest of the app.
+
+**Who uses it:**
+- **Team members** attack the challenges for their lectures from the browser, without reading the code, and write each one up in pentest format.
+- **The scanners** (Lecture 5) run on it, which gives the detection metrics.
+- **In the discussion**, the same attack is shown twice: it works on the lab version and is blocked by the real eXamina.
+
+**Later (future improvements):** an instructor view of class progress, and switches to open or close each challenge.
 
 ---
 
@@ -495,7 +538,7 @@ Ordered by impact in the discussion per hour of work.
 | # | Extra | Why the doctor will notice | Estimate |
 |---|---|---|---|
 | E1 | **"Break it yourself" grade ledger.** Each grade is chained to the previous one with an HMAC. In the demo the doctor edits a grade directly in the database, and the admin page turns red: "Record broken at entry 7". | Shows integrity, hashing and non-repudiation in 10 seconds. Nobody else will do it. | 1 h |
-| E2 | **"Run all attacks" button** on the admin page. It runs the attack suite against the app and shows each attack as Blocked, with evidence. | The doctor sees every lecture working in 30 seconds. It reuses the Step 8 tests. | 2 h |
+| E2 | **"Run all attacks" button** on the admin page. It runs the attack suite against the app and shows each attack as Blocked, with evidence. It can also run the same attacks on the Security Lab to show them succeeding there. | The doctor sees every lecture working in 30 seconds. It reuses the Step 8 tests. | 2 h |
 | E3 | **Public receipt check.** Anyone enters a receipt code and sees whether it is genuine and when it was submitted. | Real use for students, and it explains signatures simply. | 1 h |
 | E4 | **Light anti-cheating**: per-student question order, one active session per attempt, and logging of tab switches and copy attempts in the integrity report. | Fits the exam idea and the doctor's interest in logging. | 1.5 h |
 | E5 | **Vulnerable vs secure code** on one slide for each lecture. | The doctor teaches this way. It costs no code time. | 0.5 h |
