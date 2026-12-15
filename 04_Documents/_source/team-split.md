@@ -37,10 +37,10 @@
 
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
-| Client + server validation | نفس القواعد في الـ HTML وعلى السيرفر، والسيرفر هو اللي بيقرر | 2، 3 | ◐ |
+| Client + server validation | نفس القواعد في الـ HTML وعلى السيرفر، والسيرفر هو اللي بيقرر | 2، 3 | ✅ |
 | Allow lists | الـ ID: 8 أرقام بس · الإيميل: `@rst.edu.eg` بس · الاسم: حروف بس | 2 | ✅ |
-| Type, format, length, range | مدة الامتحان 5–180 · الدرجة 0–100 · الإجابة 1–4 | 3 | ☐ |
-| Reject malformed input | 400 + رسالة آمنة، من غير ما نرجّع كلام اليوزر | 2، 3 | ◐ |
+| Type, format, length, range | مدة الامتحان 5–180 · الدرجة 0–100 · الإجابة 1–4 | 3 | ✅ |
+| Reject malformed input | 400 + رسالة آمنة، من غير ما نرجّع كلام اليوزر | 2، 3 | ✅ |
 | Secure exception handling | صفحة خطأ برقم مرجع، والتفاصيل في الـ log بس | 1 | ✅ |
 | Injection prevention | `?` في كل query | 1 | ✅ |
 | Defensive programming | timeout، وقواعد CHECK في الـ database كخط دفاع تاني | 1 | ✅ |
@@ -55,8 +55,8 @@
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
 | Input length & buffer size limits | حد أقصى لكل خانة + 5 ميجا لأي طلب | 1، 2 | ◐ |
-| Array & index boundary checks | رقم السؤال لازم بين 0 وعدد الأسئلة | 3 | ☐ |
-| Integer overflow prevention | الأرقام الكبيرة جدًا مرفوضة قبل ما تتحفظ | 3 | ☐ |
+| Array & index boundary checks | رقم السؤال لازم بين 0 وعدد الأسئلة | 3 | ✅ |
+| Integer overflow prevention | الأرقام الكبيرة جدًا مرفوضة قبل ما تتحفظ | 3 | ✅ |
 | Secure allocation & resource management | الملفات بتتقري على أجزاء، وكل اتصال بيتقفل | 1، 4 | ◐ |
 | Memory leaks & memory disclosure | debug مقفول، ومفيش تفاصيل ذاكرة في أي رد | 1 | ✅ |
 | **تمرين C/C++ (إجباري لأننا Python)** | 3 برامج: ضعيف ومصلّح، و ASan بيمسك الضعيف | 6 | ☐ |
@@ -130,12 +130,12 @@
 |---|---|---|---|
 | Parameterized queries | `?` في كل query | 1 | ✅ |
 | OS command injection | مفيش shell خالص، ولو اتشغل برنامج يبقى بليستة arguments | 5 | ☐ |
-| XSS + context-aware encoding | Jinja2 بيـ escape لوحده، ومفيش فلتر `safe` على كلام يوزر | 3 | ☐ |
+| XSS + context-aware encoding | Jinja2 بيـ escape لوحده، ومفيش فلتر `safe` على كلام يوزر | 3 | ✅ |
 | CSRF | token في كل form وكل POST | 5 | ☐ |
 | HTTP security headers | HSTS · X-Frame-Options · nosniff · Referrer-Policy | 5 | ☐ |
 | CSP | `script-src 'self'` من غير inline scripts | 5 | ☐ |
-| API authentication & authorization | كل API محتاج login والدور الصح | 3 | ☐ |
-| API rate limiting | 60 طلب في الدقيقة بالكتير | 5 | ☐ |
+| API authentication & authorization | كل API محتاج login والدور الصح | 3 | ✅ |
+| API rate limiting | 60 طلب في الدقيقة بالكتير | 3، 5 | ✅ |
 
 **Tests:** البحث بـ `' OR '1'='1` ميرجعش حاجة زيادة · عنوان فيه `<script>` بيظهر كنص · POST من غير CSRF token = 400 · الـ headers موجودة · API من غير login = 401 · أكتر من 60 طلب = 429.
 
@@ -163,16 +163,16 @@
 | المطلوب | فين | Step | الحالة |
 |---|---|---|---|
 | Browser UI | الصفحات من التصميم | 1 | ✅ |
-| Frontend + backend integration | Flask + APIs | 1، 3 | ◐ |
+| Frontend + backend integration | Flask + APIs | 1، 3 | ✅ |
 | Database | SQLite | 1 | ✅ |
 | Registration & login | Sign up + Login | 2 | ✅ |
-| User & admin dashboards | صفحة الطالب والدكتور والأدمن | 2، 3 | ◐ |
+| User & admin dashboards | صفحة الطالب والدكتور والأدمن | 2، 3 | ✅ |
 | RBAC | 3 أدوار | 2 | ✅ |
-| CRUD | الدكتور: الامتحانات والأسئلة · الأدمن: اليوزرز | 3 | ☐ |
-| Search | الامتحانات والطلاب | 3 | ☐ |
+| CRUD | الدكتور: الامتحانات والأسئلة · الأدمن: اليوزرز | 3 | ✅ |
+| Search | الامتحانات والطلاب | 3 | ✅ |
 | Secure file upload & download | الـ PDFs | 4 | ☐ |
 | Sensitive data protection | bcrypt + تشفير الأسئلة + HTTPS | 1، 5 | ◐ |
-| Secure API endpoints | autosave · timer · search | 3 | ☐ |
+| Secure API endpoints | autosave · timer · search | 3 | ✅ |
 | Security event logging | جدول `security_log` + صفحة الأدمن | 1، 3 | ✅ |
 | Error & exception handling | صفحات الخطأ برقم مرجع | 1 | ✅ |
 
