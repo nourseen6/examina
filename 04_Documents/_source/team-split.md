@@ -10,9 +10,9 @@
 | المسؤول | المحاضرات | جاهزة إمتى (الكود + ملف الشرح) |
 |---|---|---|
 | **نورسين** | **5** (SDLC والفحص) + **6** (الحسابات والتشفير) | 6: النهارده بالليل · 5: بكرة الضهر |
-| **عضو 1** | **3** (الـ Input) + **8** (هجمات الويب) | 3: النهارده بالليل · 8: بكرة الصبح |
-| **عضو 2** | **7** (الملفات) + **9** (الموارد والـ Malware) | بكرة الصبح |
-| **عضو 3** | **4** (الذاكرة وتمرين الـ C) + **عرض الموقع** (Functionality) | بكرة الصبح |
+| **ملك** | **3** (الـ Input) + **8** (هجمات الويب) | ✅ جاهزة |
+| **أحمد (شبل)** | **4** (الذاكرة وتمرين الـ C) + **9** (الموارد والـ Malware) | ✅ جاهزة |
+| **معاذ** | **7** (الملفات) + **عرض الموقع** (Functionality، لسه متأكدش) | ✅ جاهزة |
 
 ## كل مسؤول يعمل إيه في محاضراته
 
@@ -33,7 +33,7 @@
 
 العمود الأول هو كلام الدكتور في الـ assignment. لازم **كل سطر** يبقى ليه مكان في الكود و test. ☐ يعني لسه، ◐ يعني جزء منه خلص، ✅ يعني خلص.
 
-### محاضرة 3: Input Validation & Defensive Programming (عضو 1)
+### محاضرة 3: Input Validation & Defensive Programming (ملك)
 
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
@@ -50,17 +50,17 @@
 
 **الـ Demo:** نلغي الـ validation بتاعة البراوزر من الـ DevTools، والسيرفر برضه يرفض.
 
-### محاضرة 4: Buffer Overflow & Memory Safety (عضو 3)
+### محاضرة 4: Buffer Overflow & Memory Safety (أحمد)
 
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
-| Input length & buffer size limits | حد أقصى لكل خانة + 5 ميجا لأي طلب | 1، 2 | ◐ |
+| Input length & buffer size limits | حد أقصى لكل خانة + 5 ميجا لأي طلب + 1 KB لـ JSON الإجابات | 1، 2، 5 | ✅ |
 | Array & index boundary checks | رقم السؤال لازم بين 0 وعدد الأسئلة | 3 | ✅ |
 | Integer overflow prevention | الأرقام الكبيرة جدًا مرفوضة قبل ما تتحفظ | 3 | ✅ |
-| Secure allocation & resource management | الملفات بتتقري على أجزاء، وكل اتصال بيتقفل | 1، 4 | ◐ |
+| Secure allocation & resource management | الملفات بتتقري على أجزاء، وكل اتصال بيتقفل | 1، 4 | ✅ |
 | Memory leaks & memory disclosure | debug مقفول، ومفيش تفاصيل ذاكرة في أي رد | 1 | ✅ |
-| **تمرين C/C++ (إجباري لأننا Python)** | 3 برامج: ضعيف ومصلّح، و ASan بيمسك الضعيف | 6 | ☐ |
-| Milestone #4 | شرح الثغرة والـ exploit والتصليح لكل برنامج | 6 | ☐ |
+| **تمرين C/C++ (إجباري لأننا Python)** | 4 برامج: ضعيف ومصلّح، و ASan بيمسك الضعيف (16 من 16) | 6 | ✅ |
+| Milestone #4 | شرح الثغرة والـ exploit والتصليح لكل برنامج (`c_memory_safety/README.md`) | 6 | ✅ |
 
 **Tests:** سؤال رقم `-1` و `9999` مرفوض · قيمة 1 ميجا في خانة مرفوضة · رقم `9223372036854775808` مرفوض · ASan بيمسك البرامج الضعيفة، والمصلّحة شغالة نظيف.
 
@@ -106,7 +106,7 @@
 
 **الـ Demo:** دخول دكتور بكود من الموبايل، وبعدين نفتح الـ database ونوري الأسئلة متشفرة.
 
-### محاضرة 7: Secure File Handling & OS Security (عضو 2)
+### محاضرة 7: Secure File Handling & OS Security (معاذ)
 
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
@@ -124,7 +124,7 @@
 
 **الـ Demo:** نغيّر اسم script لـ `.pdf` ونرفعه، والموقع يرفضه ويسجّل المحاولة.
 
-### محاضرة 8: Web Security & Injection Prevention (عضو 1)
+### محاضرة 8: Web Security & Injection Prevention (ملك)
 
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
@@ -141,7 +141,7 @@
 
 **الـ Demo:** هجمة SQL injection و XSS في خانة البحث قدام الدكتور.
 
-### محاضرة 9: Malware Prevention & Secure Resource Handling (عضو 2)
+### محاضرة 9: Malware Prevention & Secure Resource Handling (أحمد)
 
 | المطلوب من الدكتور | إحنا بنعمله إزاي | Step | الحالة |
 |---|---|---|---|
@@ -151,7 +151,7 @@
 | Allocation & release of resources | كل ملف واتصال بيتقفل | 1 | ✅ |
 | Resource limits + DoS | 5 ميجا · rate limits · 50 نتيجة بحث بالكتير | 1، 5 | ◐ |
 | Request size + execution timeouts | `MAX_CONTENT_LENGTH` + timeout لكل حاجة | 1، 5 | ◐ |
-| Dependency verification | المكتبات متثبتة بالـ hash (`--require-hashes`) + pip-audit | 5 | ☐ |
+| Dependency verification | المكتبات متثبتة بالـ hash (`--require-hashes`) + pip-audit، واختبار تلاعب اترفض | 5 | ✅ |
 | File/software integrity verification | SHA-256 لكل ملف، وبيتشيك قبل التحميل | 4 | ✅ |
 
 **Tests:** PDF فيه `/JavaScript` مرفوض · ملف اتغيّر على الهارد ميتحمّلش · طلب 20 ميجا = 413 · تسطيب بـ hash غلط بيفشل.

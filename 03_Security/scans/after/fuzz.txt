@@ -1,0 +1,5 @@
+Scan run (UTC): 2026-12-15 21:38:19
+Tool: tests/test_fuzz.py (seeded random fuzzer, seed 404, 120 cases per target)
+
+......                                                                   [100%]
+6 passed in 35.62s

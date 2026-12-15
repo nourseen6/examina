@@ -18,7 +18,7 @@ from . import exams as exam_rules
 from .db import get_db
 from .passwords import hash_password
 
-DEMO_PASSWORD_FILE = "demo-password.txt"
+DEMO_PASSWORD_FILE = "demo-password.txt"   # nosec B105: a file name, not a password (triaged as false positive R10)
 
 
 def demo_password(instance_path: str | Path) -> str:

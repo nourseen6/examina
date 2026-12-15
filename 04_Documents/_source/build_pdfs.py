@@ -30,6 +30,8 @@ DOCUMENTS = {
     "steps/step-03-exams.md": "04_Documents/steps/Step-03-Exams.pdf",
     "steps/step-04-files.md": "04_Documents/steps/Step-04-Files.pdf",
     "steps/step-05-web.md": "04_Documents/steps/Step-05-Web.pdf",
+    "steps/step-06-memory.md": "04_Documents/steps/Step-06-Memory.pdf",
+    "threat-model.md": "03_Security/Threat-Model.pdf",
     "team-split.md": "03_Security/Lecture-Checklist-and-Team-Split.pdf",
 }
 # Private notes: built only if present on this machine (never on GitHub).

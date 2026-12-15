@@ -1,0 +1,52 @@
+Black-box header check against the running server, 2026-12-15 21:38:58 UTC
+
+== GET https://localhost:8443/
+HTTP/1.1 200 OK
+Server: eXamina
+Date: Tue, 15 Dec 2026 21:38:59 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 9042
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Set-Cookie: __Host-examina_csrf=o5yTYnr3a9ydK3oQpHaorWJ5n7s8uImTzROshEJn7Fo; Secure; HttpOnly; Path=/; SameSite=Strict
+Connection: close
+
+
+== GET https://localhost:8443/login
+HTTP/1.1 200 OK
+Server: eXamina
+Date: Tue, 15 Dec 2026 21:38:59 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 2485
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Set-Cookie: __Host-examina_csrf=KX8IwL3-afrFsclWPMMPVGjskXfD3ONBG0liok8Vcvs; Secure; HttpOnly; Path=/; SameSite=Strict
+Connection: close
+
+
+== GET https://localhost:8443/does-not-exist
+HTTP/1.1 404 NOT FOUND
+Server: eXamina
+Date: Tue, 15 Dec 2026 21:38:59 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 2457
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Set-Cookie: __Host-examina_csrf=OoKzUkjr8DlLYSoFP3op1yV1gYdgUFQ1r8Yt7CjzHqw; Secure; HttpOnly; Path=/; SameSite=Strict
+Connection: close
+
