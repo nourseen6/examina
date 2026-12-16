@@ -54,7 +54,7 @@ The method follows Lab 5: Define, then Test, then Analyze, then Remediate, then 
 | Unit and security tests | pytest | 9.2.0 | 86 security test cases, 177 runs | `03_Security/make_test_catalog.py` |
 | SAST | Bandit | 1.9.4 | Python source (app and lab) | `bandit -r examina` |
 | SCA | pip-audit | 2.10.1 | Pinned requirements and the whole environment | `pip-audit -r requirements.txt --require-hashes` |
-| DAST | OWASP ZAP | 2.17.1 | Baseline (passive) and full (active) scans, **signed in** as the demo student, lab on | `03_Security/scans/zap/run-zap.sh` |
+| DAST | OWASP ZAP | 2.17.1 | Baseline scan (spider + passive rules), **signed in** as the demo student, lab on | `03_Security/scans/zap/run-zap.sh` |
 | Fuzzing | Our seeded random fuzzer | seed 404, 120 cases per target | Every form, the JSON API, URL ids | `tests/test_fuzz.py` |
 | Header check | curl | | Security headers on 3 pages | before and after `headers.txt` |
 | Memory safety | gcc 13.3 + AddressSanitizer + UBSan | | The C exercise, 16 runs | `c_memory_safety/run_all.sh` |
@@ -122,7 +122,16 @@ The first after-scan pass still raised 7 alert types. One of them was real: the 
 
 ### OWASP ZAP (DAST): full scan with active attacks
 
-The full scan attacks every parameter it finds: SQL injection, XSS, path traversal, command and code injection, and more. It ran on the app and the lab, signed in. The counts are in section 7 ("Before and after"), and the reports are in `03_Security/scans/{before,after}/zap/zap-full.html`.
+**Not completed.** We tried the full scan (active attacks on every parameter: SQL injection, XSS, path traversal, injection) on the night of 15 December. The first run produced no output for 45 minutes and was stopped by its time limit. The second could not start, because the Docker engine on our machine failed (`500 Internal Server Error` from the Docker API).
+
+So:
+- The **DAST detection rate on the seeded flaws is not reported** (section 7 says "not run"), rather than guessed.
+- The same attacks are covered by our own tests, which send them to the real pages:
+    - SQL injection: TL8_01, TL8_02
+    - XSS: TL8_03, TL8_04
+    - path traversal: TL7_04, TL7_06
+    - oversized and malformed input: the fuzzer, TL4_03, TL4_04
+- The kit to run it is ready: `03_Security/scans/zap/run-zap.sh <source> <output> full`.
 
 ## 7. Security metrics
 
@@ -162,6 +171,6 @@ A test that never failed has proved little. These are the times our tests or sca
 ## 10. Limits of this testing
 
 - **What ZAP covered.** ZAP scanned as a student. The instructor and admin pages need two-step verification, which an automated scanner cannot complete. Those pages are covered by our tests instead: RBAC, IDOR, CSRF and validation tests sign in as staff.
-- **Time cap.** The ZAP full scan was capped at 20 minutes of active scanning per run.
+- **No active DAST scan.** Only the ZAP baseline scan completed (section 6). Active attacks were tested by our own test cases instead of by ZAP.
 - **Logic flaws.** Some seeded flaws are logic flaws, such as trusting a hidden form field or a missing lower bound. No scanner found them. This is the main lesson of the detection-rate numbers: **tools find patterns, people and tests find intent.**
 - **MTTR.** The MTTR numbers come from a project built in a few days. They show the process works; they are not a forecast for a real team.
