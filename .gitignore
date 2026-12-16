@@ -40,3 +40,9 @@ Thumbs.db
 
 # Private working files (plans, study notes, team split): never on GitHub, never in the hand-in
 08_Private/
+
+# Documents (reports, slides, PDFs, hand-in README): kept on our machines, not on GitHub
+04_Documents/
+*.pdf
+*.pptx
+README.txt

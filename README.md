@@ -18,19 +18,14 @@ eXamina runs university exams online for three roles: **student**, **instructor*
 
 ---
 
-## Read in this order
+## Security evidence
 
 | # | Open | What you will find |
 |---|---|---|
-| 1 | [**Presentation**](04_Documents/Presentation.pptx) | The project in 15 minutes, one part per team member |
-| 2 | [**Technical Report**](04_Documents/Technical-Report.pdf) | Architecture, features with screenshots, and the security of each lecture (L3 to L9) with code |
-| 3 | [**Threat Model**](03_Security/Threat-Model.pdf) | Assets, trust boundaries, data-flow diagram, abuse cases, STRIDE with risk before and after (248 → 91) |
-| 4 | [**Input Sources**](03_Security/Input-Sources.pdf) | Every input the app accepts and the rule that checks it (Milestone 3) |
-| 5 | [**Security Testing Report**](04_Documents/Security-Testing-Report.pdf) | The 86 test cases, the findings with CVSS, scans before and after, metrics, failed tests and fixes |
-| 6 | [**Findings log**](03_Security/findings.csv) | Every real finding: when it was found, when it was fixed, and how |
-| 7 | [**Scan outputs**](03_Security/scans/) | Raw Bandit, pip-audit, fuzzer, header and OWASP ZAP results, [before](03_Security/scans/before/) and [after](03_Security/scans/after/) |
-| 8 | [**Test evidence**](03_Security/evidence/) | The JUnit results of every test run, the hash tamper test, and the C exercise outputs |
-| 9 | [**C memory-safety exercise**](01_Source_Code/c_memory_safety/) | Four memory bugs in C, vulnerable and fixed, caught by AddressSanitizer (Milestone 4) |
+| 1 | [**Findings log**](03_Security/findings.csv) | Every real finding: when it was found, when it was fixed, and how |
+| 2 | [**Scan outputs**](03_Security/scans/) | Raw Bandit, pip-audit, fuzzer, header and OWASP ZAP results, [before](03_Security/scans/before/) and [after](03_Security/scans/after/) |
+| 3 | [**Test evidence**](03_Security/evidence/) | The JUnit results of every test run, the hash tamper test, and the C exercise outputs |
+| 4 | [**C memory-safety exercise**](01_Source_Code/c_memory_safety/) | Four memory bugs in C, vulnerable and fixed, caught by AddressSanitizer (Milestone 4) |
 
 ---
 
@@ -40,7 +35,7 @@ eXamina runs university exams online for three roles: **student**, **instructor*
 |---|---|---|---|
 | **L3** Input validation | Malak | [`validation.py`](01_Source_Code/examina/validation.py), [`errors.py`](01_Source_Code/examina/errors.py) | TL3_01 to TL3_08 |
 | **L4** Memory safety, integer overflow | Ahmed | [`__init__.py`](01_Source_Code/examina/__init__.py) (bounded URL integers), [`schema.sql`](02_Database/schema.sql) (CHECK constraints), [`c_memory_safety/`](01_Source_Code/c_memory_safety/) | TL4_01 to TL4_05 |
-| **L5** Secure SDLC and testing | Nourseen | [`03_Security/`](03_Security/): threat model, scans, [`metrics.py`](03_Security/metrics.py), [`cvss.py`](03_Security/cvss.py) | TL5_01 to TL5_04 |
+| **L5** Secure SDLC and testing | Nourseen | [`03_Security/`](03_Security/): scans, findings, [`metrics.py`](03_Security/metrics.py), [`cvss.py`](03_Security/cvss.py) | TL5_01 to TL5_04 |
 | **L6** Authentication, sessions, cryptography | Nourseen | [`auth.py`](01_Source_Code/examina/auth.py), [`passwords.py`](01_Source_Code/examina/passwords.py), [`crypto.py`](01_Source_Code/examina/crypto.py), [`exams.py`](01_Source_Code/examina/exams.py) (receipts) | TL6_01 to TL6_35 |
 | **L7** File handling | Moaz | [`files.py`](01_Source_Code/examina/files.py) | TL7_01 to TL7_13 |
 | **L8** Web security | Malak | [`web_security.py`](01_Source_Code/examina/web_security.py) (CSRF, CSP, headers), [`templates/`](01_Source_Code/examina/templates/) | TL8_01 to TL8_13 |
@@ -92,13 +87,6 @@ cd 01_Source_Code
 ..\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Rebuild the generated tables and the PDFs (after changing code or documents):
-
-```powershell
-.\.venv\Scripts\python.exe 03_Security\make_test_catalog.py
-.\.venv\Scripts\python.exe 03_Security\metrics.py
-.\.venv\Scripts\python.exe 04_Documents\_source\build_pdfs.py
-```
 
 ---
 
@@ -108,8 +96,7 @@ Rebuild the generated tables and the PDFs (after changing code or documents):
 |---|---|
 | [`01_Source_Code/`](01_Source_Code/) | The Flask app ([`examina/`](01_Source_Code/examina/)), the [tests](01_Source_Code/tests/), the [C exercise](01_Source_Code/c_memory_safety/), [`run.py`](01_Source_Code/run.py) and the hash-pinned requirements |
 | [`02_Database/`](02_Database/) | [`schema.sql`](02_Database/schema.sql): every table, with CHECK constraints and the append-only security log |
-| [`03_Security/`](03_Security/) | Threat model, input sources, findings, scans, evidence, and the scripts that compute every number |
-| [`04_Documents/`](04_Documents/) | The reports and the presentation. Markdown sources in [`_source/`](04_Documents/_source/) |
+| [`03_Security/`](03_Security/) | Findings, scans before and after, test evidence, and the scripts that compute the security metrics |
 | [`05_Web_Design/brand/`](05_Web_Design/brand/) | Logo files |
 
 Security reports and the vulnerability policy: [`SECURITY.md`](SECURITY.md).
