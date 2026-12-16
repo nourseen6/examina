@@ -3,7 +3,7 @@ CSS404 Secure Programming, Alryada University for Science and Technology
 Instructor: Dr. Abdelrahman Swalem
 
 Team
-  Nourseen Tarek Mohamed   2301275   team leader, L5 and L6
+  Nourseen Tarek Mohamed   2301275   L5 and L6
   Malak Khaled Shetat      2301244   L3 and L8
   Ahmed Ibrahim Shibl      2301008   L4 and L9
   Moaz Mahmoud Elsayed     2301304   L7

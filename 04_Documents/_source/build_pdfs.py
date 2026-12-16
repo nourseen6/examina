@@ -47,7 +47,9 @@ PRIVATE_DOCUMENTS = {
 LOCAL_ONLY = {ROOT / "07_Notes/eXamina-chat.md": ROOT / "07_Notes/eXamina-chat.pdf"}
 LOCAL_ONLY.update({PRIVATE / "_source" / src: PRIVATE / "docs" / out for src, out in PRIVATE_DOCUMENTS.items()})
 
+# Chrome first: Edge prints nothing while it is half-way through an update.
 EDGE_PATHS = [
+    Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
     Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
     Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"),
 ]
@@ -82,7 +84,7 @@ def find_edge() -> Path:
     for path in EDGE_PATHS:
         if path.exists():
             return path
-    sys.exit("Microsoft Edge was not found; it is needed to print the PDFs.")
+    sys.exit("Neither Chrome nor Edge was found; one is needed to print the PDFs.")
 
 
 LIST_ITEM = re.compile(r"^\s*([-*]|\d+\.)\s")
@@ -170,13 +172,21 @@ def build(md_path: Path, pdf_path: Path, edge: Path, workdir: Path) -> None:
     html_file = workdir / (md_path.stem + ".html")
     html_file.write_text(page, encoding="utf-8")
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_pdf = workdir / (md_path.stem + ".pdf")
+    tmp_pdf.unlink(missing_ok=True)
     # Argument list, no shell: file names can never be read as commands (Lecture 8).
     subprocess.run(
         [str(edge), "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
          f"--user-data-dir={workdir / 'edge-profile'}",
-         f"--print-to-pdf={pdf_path}", html_file.as_uri()],
+         f"--print-to-pdf={tmp_pdf}", html_file.as_uri()],
         check=True, timeout=120, capture_output=True,
     )
+    if not tmp_pdf.exists() or tmp_pdf.stat().st_size == 0:
+        sys.exit(f"Edge produced no PDF for {md_path.name}")
+    try:
+        pdf_path.write_bytes(tmp_pdf.read_bytes())   # a copy: the temp folder may be on another drive
+    except PermissionError:
+        sys.exit(f"{pdf_path.relative_to(ROOT)} is open in another program: close it and run again")
     print(f"  {pdf_path.relative_to(ROOT)}")
 
 

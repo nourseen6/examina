@@ -4,7 +4,7 @@ CSS404 Secure Programming, Alryada University for Science and Technology. Instru
 
 | Name | Student ID | Owns lectures |
 |---|---|---|
-| Nourseen Tarek Mohamed (team leader) | 2301275 | L5 Secure SDLC and testing, L6 Authentication and cryptography |
+| Nourseen Tarek Mohamed | 2301275 | L5 Secure SDLC and testing, L6 Authentication and cryptography |
 | Malak Khaled Shetat | 2301244 | L3 Input validation, L8 Web security |
 | Ahmed Ibrahim Shibl | 2301008 | L4 Memory safety, L9 Malware and resources |
 | Moaz Mahmoud Elsayed | 2301304 | L7 File handling |

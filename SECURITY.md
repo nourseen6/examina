@@ -5,7 +5,7 @@ fictional data. This file says how it is kept secure and where the evidence is.
 
 ## Reporting a problem
 
-Open a private issue on the repository or contact the team leader. Please do not test anything
+Open a private issue on the repository or contact the team. Please do not test anything
 other than your own local copy. The Security Lab (`run.py --lab`) is **intentionally vulnerable**: its
 flaws are labelled `SEEDED-<id>`, refuse any request that is not from localhost, and use a separate
 database. They are teaching material, not bugs to report.
