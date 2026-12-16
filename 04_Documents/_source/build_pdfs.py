@@ -31,6 +31,7 @@ DOCUMENTS = {
 PRIVATE = ROOT / "08_Private"
 PRIVATE_DOCUMENTS = {
     "00-start-here.md": "00-Start-Here.pdf",
+    "00b-journey.md": "00b-Journey.pdf",
     "01-course-requirements-analysis.md": "01-Course-Requirements-Analysis.pdf",
     "02-project-proposal.md": "02-Project-Proposal.pdf",
     "04-design-direction.md": "04-Design-Direction.pdf",
