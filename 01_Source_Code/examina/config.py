@@ -6,6 +6,7 @@ the first time the app starts, and is kept in the instance/ folder, which
 """
 import os
 import secrets
+import re
 from pathlib import Path
 
 
@@ -26,6 +27,16 @@ def build_config(instance_path: Path, testing: bool = False) -> dict:
     instance_path.mkdir(parents=True, exist_ok=True)
     (instance_path / "logs").mkdir(exist_ok=True)
 
+    version_file = instance_path / "data-key-version"
+
+    data_key_version = (
+        version_file.read_text(encoding="ascii").strip()
+        if version_file.exists()
+        else "v1"
+    )
+
+    if not re.fullmatch(r"v[1-9][0-9]{0,2}", data_key_version):
+        raise ValueError("Invalid data key version.")
     return {
         # Lecture 6: secret from a protected file, never hard-coded.
         "SECRET_KEY": os.environ.get("EXAMINA_SECRET_KEY")
@@ -66,5 +77,5 @@ def build_config(instance_path: Path, testing: bool = False) -> dict:
         "BCRYPT_ROUNDS": 4 if testing else 12,
         # Lecture 6: key management. Data keys live here, never in code or git.
         "KEY_DIR": str(instance_path / "keys"),
-        "DATA_KEY_VERSION": "v1",
+        "DATA_KEY_VERSION": data_key_version,
     }

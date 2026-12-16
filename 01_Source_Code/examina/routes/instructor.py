@@ -8,7 +8,7 @@ Published exams are frozen: questions cannot change once students can see the ex
 from flask import Blueprint, abort, g, redirect, render_template, request, url_for
 
 from .. import exams, files, validation
-from ..auth import role_required
+from ..auth import role_required, require_staff_reauthentication, limiter
 from ..db import execute, get_db, query
 from ..security_log import log_event
 from ..validation import ValidationError
@@ -156,14 +156,32 @@ def publish(exam_id):
 
 @bp.post("/exams/<int:exam_id>/release")
 @role_required("instructor")
+@limiter.limit("10 per minute")
 def release_results(exam_id):
     exam = _own_exam(exam_id)
+
     if exam["status"] != "published" or exams.phase(exam) != "closed":
         abort(409)
+
+    require_staff_reauthentication()
+
     exams.close_expired_attempts(exam)
-    execute("UPDATE exams SET status = 'results_out' WHERE id = ? AND instructor_id = ?", (exam_id, g.user_id))
-    log_event("results_released", "info", f"exam {exam_id}")
-    return redirect(url_for("instructor.results", exam_id=exam_id))
+
+    execute(
+        "UPDATE exams SET status = 'results_out' "
+        "WHERE id = ? AND instructor_id = ?",
+        (exam_id, g.user_id)
+    )
+
+    log_event(
+        "results_released",
+        "info",
+        f"exam {exam_id}"
+    )
+
+    return redirect(
+        url_for("instructor.results", exam_id=exam_id)
+    )
 
 
 @bp.get("/exams/<int:exam_id>/results")

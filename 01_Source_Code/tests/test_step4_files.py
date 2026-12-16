@@ -106,16 +106,50 @@ def test_TL9_05_pdf_with_active_content_is_refused(laila, db, active):
 
 # ---------------------------------------------------------------- names, paths, storage
 
-def test_TL7_04_path_in_the_file_name_never_becomes_a_path(app, laila, db):
+@pytest.mark.parametrize("name", [
+    "../../exam.pdf",
+    "../../../examina/exam-paper.pdf",
+    "folder/exam.pdf",
+    r"..\exam.pdf",
+    "exam..pdf",
+])
+def test_TL7_04_unsafe_filename_is_rejected(laila, db, name):
     final = exam_id(db, "Final exam")
-    res = upload(laila, f"/instructor/exams/{final}/attachment", GOOD_PDF, "../../../examina/exam-paper.pdf")
+
+    res = upload(
+        laila,
+        f"/instructor/exams/{final}/attachment",
+        GOOD_PDF,
+        name
+    )
+
+    assert res.status_code == 400
+    assert not files_rows(db)
+    assert events(db, "upload_rejected")
+
+
+def test_TL7_04_valid_filename_is_accepted(app, laila, db):
+    final = exam_id(db, "Final exam")
+
+    res = upload(
+        laila,
+        f"/instructor/exams/{final}/attachment",
+        GOOD_PDF,
+        "exam-paper.pdf"
+    )
+
     assert res.status_code == 302
+
     row = files_rows(db)[0]
-    assert row["original_name"] == "exam-paper.pdf"                     # only the last part, as a label
-    assert len(row["stored_name"]) == 36 and row["stored_name"].endswith(".pdf")
+    assert row["original_name"] == "exam-paper.pdf"
+    assert len(row["stored_name"]) == 36
+    assert row["stored_name"].endswith(".pdf")
+
     stored = upload_dir(app) / row["stored_name"]
-    assert stored.read_bytes() == GOOD_PDF
-    assert "static" not in str(stored.resolve()) and stored.resolve().parent == upload_dir(app).resolve()
+
+    assert stored.exists()
+    assert stored.read_bytes() != GOOD_PDF
+    assert stored.resolve().parent == upload_dir(app).resolve()
 
 
 def test_TL7_05_uploads_are_not_reachable_as_web_pages(app, laila, db):
@@ -219,3 +253,73 @@ def test_TL7_13_replacing_a_file_removes_the_old_one(app, laila, db):
     rows = files_rows(db)
     assert len(rows) == 1 and rows[0]["original_name"] == "v2.pdf"
     assert not (upload_dir(app) / first).exists()
+
+def test_C03_pdf_encryption_at_rest(app, laila, db):
+    final = exam_id(db, "Final exam")
+
+    response = upload(
+        laila,
+        f"/instructor/exams/{final}/attachment",
+        GOOD_PDF
+    )
+
+    assert response.status_code == 302
+
+    row = files_rows(db)[0]
+    stored = upload_dir(app) / row["stored_name"]
+    encrypted = stored.read_bytes()
+
+    # The PDF must not be readable on disk.
+    assert encrypted != GOOD_PDF
+    assert not encrypted.startswith(b"%PDF-")
+    assert GOOD_PDF not in encrypted
+
+    # An authorized user gets the original PDF.
+    response = get(laila, f"/files/{row['id']}")
+
+    assert response.status_code == 200
+    assert response.data == GOOD_PDF
+
+
+@pytest.mark.parametrize("marker", [
+    b"/OpenAction",
+    b"/AA",
+    b"/AcroForm",
+    b"/EmbeddedFiles",
+    b"/URI",
+    b"/Encrypt",
+    b"/Type /ObjStm",
+    b"/Type /Obj#53tm",
+])
+def test_TL9_08_unsafe_pdf_features(laila, db, marker):
+    final = exam_id(db, "Final exam")
+
+    unsafe_pdf = GOOD_PDF.replace(
+        b"trailer",
+        marker + b"\ntrailer"
+    )
+
+    response = upload(
+        laila,
+        f"/instructor/exams/{final}/attachment",
+        unsafe_pdf
+    )
+
+    assert response.status_code == 400
+    assert not files_rows(db)
+    assert events(db, "upload_rejected")
+
+
+def test_TL9_09_pdf_trailing_data(laila, db):
+    final = exam_id(db, "Final exam")
+
+    unsafe_pdf = GOOD_PDF + b"unexpected trailing data"
+
+    response = upload(
+        laila,
+        f"/instructor/exams/{final}/attachment",
+        unsafe_pdf
+    )
+
+    assert response.status_code == 400
+    assert not files_rows(db)

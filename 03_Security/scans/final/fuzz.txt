@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.1, pytest-9.2.0, pluggy-1.7.0 -- /Users/ahmedshibl/Downloads/examina-main/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/ahmedshibl/Downloads/examina-main/01_Source_Code
+plugins: platformdirs-4.15.1
+collecting ... collected 6 items
+
+tests/test_fuzz.py::test_fuzz_public_forms[/login] PASSED                [ 16%]
+tests/test_fuzz.py::test_fuzz_public_forms[/signup] PASSED               [ 33%]
+tests/test_fuzz.py::test_fuzz_instructor_forms PASSED                    [ 50%]
+tests/test_fuzz.py::test_fuzz_exam_room_and_api PASSED                   [ 66%]
+tests/test_fuzz.py::test_fuzz_admin_search PASSED                        [ 83%]
+tests/test_fuzz.py::test_fuzz_url_ids PASSED                             [100%]
+
+============================== 6 passed in 1.58s ===============================

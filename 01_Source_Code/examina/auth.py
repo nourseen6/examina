@@ -25,7 +25,7 @@ from flask import abort, current_app, g, redirect, request, url_for
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
-from . import crypto
+from . import crypto, passwords
 from .db import execute, get_db, query
 from .security_log import log_event
 
@@ -225,6 +225,43 @@ def record_failure(key: str) -> bool:
 def clear_failures(key: str) -> None:
     execute("DELETE FROM login_throttle WHERE key = ?", (key,))
 
+
+def require_staff_reauthentication() -> None:
+    """Require the current staff password for sensitive actions."""
+
+    if not signed_in() or g.user["role"] not in STAFF_ROLES:
+        abort(403)
+
+    key = f"reauth:{g.user_id}"
+
+    if locked_minutes(key):
+        abort(429)
+
+    password = request.form.get("reauth_password", "")
+
+    if not passwords.verify_password(
+        password, g.user["password_hash"]
+    ):
+        locked = record_failure(key)
+
+        log_event(
+            "reauth_failed",
+            "warning",
+            "Sensitive action refused"
+        )
+
+        if locked:
+            abort(429)
+
+        abort(403)
+
+    clear_failures(key)
+
+    log_event(
+        "reauth_success",
+        "info",
+        "Staff identity confirmed"
+    )
 
 # ---------------------------------------------------------------- two-step verification (TOTP)
 

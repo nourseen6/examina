@@ -7,7 +7,7 @@ Results are capped at 50 (Lecture 9: bounded work per request).
 from flask import Blueprint, abort, g, redirect, render_template, request, url_for
 
 from .. import validation
-from ..auth import role_required
+from ..auth import role_required, require_staff_reauthentication, limiter
 from ..db import execute, query, query_ro
 from ..security_log import log_event
 from ..validation import ValidationError
@@ -40,15 +40,39 @@ def users():
 
 @bp.post("/users/<int:user_id>/active")
 @role_required("admin")
+@limiter.limit("10 per minute")
 def set_active(user_id):
-    target = query("SELECT id, email, is_active FROM users WHERE id = ?", (user_id,), one=True)
+    target = query(
+        "SELECT id, email, is_active FROM users WHERE id = ?",
+        (user_id,),
+        one=True
+    )
+
     if target is None:
         abort(404)
+
     if target["id"] == g.user_id:
-        abort(409)          # an admin cannot lock themselves out
+        abort(409)
+
+    require_staff_reauthentication()
+
     new_state = 0 if target["is_active"] else 1
-    execute("UPDATE users SET is_active = ? WHERE id = ?", (new_state, user_id))
+
+    execute(
+        "UPDATE users SET is_active = ? WHERE id = ?",
+        (new_state, user_id)
+    )
+
     if not new_state:
-        execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))   # signed out everywhere, now
-    log_event("user_disabled" if not new_state else "user_enabled", "warning", f"user {user_id}")
+        execute(
+            "DELETE FROM sessions WHERE user_id = ?",
+            (user_id,)
+        )
+
+    log_event(
+        "user_disabled" if not new_state else "user_enabled",
+        "warning",
+        f"user {user_id}"
+    )
+
     return redirect(url_for("admin.users"))

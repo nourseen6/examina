@@ -32,13 +32,45 @@ from flask import current_app, send_file
 from .db import execute, get_db, query
 from .security_log import log_event
 from .validation import ValidationError, clean_text
+from .crypto import encrypt_bytes, decrypt_bytes, DecryptionError
 
 STORED_NAME_RE = re.compile(r"^[0-9a-f]{32}\.pdf$")
 DISPLAY_NAME_RE = re.compile(r"^[A-Za-z0-9ء-ي][A-Za-z0-9ء-ي ._()-]{0,95}\.pdf$", re.IGNORECASE)
 CHUNK = 64 * 1024
 # Active content a PDF reader may execute. An exam handout needs none of it.
-ACTIVE_CONTENT = (b"/JavaScript", b"/JS", b"/Launch", b"/EmbeddedFile", b"/RichMedia", b"/XFA", b"/SubmitForm")
+ACTIVE_CONTENT = frozenset({
+    b"/JavaScript",
+    b"/JS",
+    b"/Launch",
+    b"/EmbeddedFile",
+    b"/EmbeddedFiles",
+    b"/EF",
+    b"/RichMedia",
+    b"/XFA",
+    b"/SubmitForm",
+    b"/OpenAction",
+    b"/AA",
+    b"/AcroForm",
+    b"/ImportData",
+    b"/GoToR",
+    b"/GoToE",
+    b"/URI",
+    b"/Rendition",
+    b"/Movie",
+    b"/Sound",
+    b"/3D",
+})
 
+UNSUPPORTED_PDF = frozenset({
+    b"/Encrypt",
+    b"/ObjStm",
+})
+
+PDF_NAME_RE = re.compile(
+    rb"/[^\x00\t\n\f\r ()<>\[\]{}/%]+"
+)
+
+PDF_ESCAPE_RE = re.compile(rb"#([0-9A-Fa-f]{2})")
 
 class UploadError(ValidationError):
     pass
@@ -51,30 +83,49 @@ def upload_dir() -> Path:
 
 
 def display_name(raw) -> str:
-    """Keep only the last path part, then allow-list it. '../../x.pdf' -> 'x.pdf'."""
+    """Reject unsafe filenames and enforce the filename allow-list."""
     name = clean_text(raw or "", 200)
-    name = name.replace("\\", "/").rsplit("/", 1)[-1].strip()
-    if not DISPLAY_NAME_RE.match(name):
-        raise UploadError("Choose a .pdf file whose name uses letters, digits, spaces and . _ ( ) - only.")
-    return name
 
+    if any(marker in name for marker in ("/", "\\", "..")):
+        raise UploadError(
+            "File names must not contain path separators or '..'."
+        )
+
+    if not DISPLAY_NAME_RE.fullmatch(name):
+        raise UploadError(
+            "Choose a .pdf file whose name uses letters, "
+            "digits, spaces and . _ ( ) - only."
+        )
+
+    return name
 
 def _check_pdf(fh) -> None:
     fh.seek(0)
-    if fh.read(5) != b"%PDF-":
-        raise UploadError("That file is not a PDF.")
-    fh.seek(0)
     data = fh.read()
-    if b"%%EOF" not in data[-2048:]:
+
+    if not data.startswith(b"%PDF-"):
+        raise UploadError("That file is not a PDF.")
+
+    if not data.rstrip(b"\x00\t\n\f\r ").endswith(b"%%EOF"):
         raise UploadError("That PDF is incomplete or damaged.")
-    # PDF names may hide letters as #xx hex (/J#61vaScript = /JavaScript): decode them first.
-    # Limits: this is a byte scan. Compressed object streams could still hide a name, so the
-    # second wall is the download side: always an attachment, nosniff, sandbox CSP.
-    data = re.sub(rb"#([0-9A-Fa-f]{2})", lambda m: bytes([int(m.group(1), 16)]), data)
-    for marker in ACTIVE_CONTENT:
-        # A name like /JS must be followed by a delimiter, so /JSON or /JSmith do not count.
-        if re.search(re.escape(marker) + rb"(?![A-Za-z0-9])", data):
-            raise UploadError("PDFs with scripts, actions or embedded files are not accepted.")
+
+    for match in PDF_NAME_RE.finditer(data):
+        name = PDF_ESCAPE_RE.sub(
+            lambda m: bytes([int(m.group(1), 16)]),
+            match.group()
+        )
+
+        if name in UNSUPPORTED_PDF:
+            raise UploadError(
+                "Encrypted PDFs or PDFs with compressed "
+                "objects are not accepted."
+            )
+
+        if name in ACTIVE_CONTENT:
+            raise UploadError(
+                "PDFs with scripts, actions or embedded "
+                "files are not accepted."
+            )
 
 
 def save_upload(file_storage, kind: str, owner_id: int, exam_id: int) -> int:
@@ -84,27 +135,50 @@ def save_upload(file_storage, kind: str, owner_id: int, exam_id: int) -> int:
     original = display_name(file_storage.filename)
     limit = current_app.config["MAX_UPLOAD_BYTES"]
     folder = upload_dir()
-    fd, tmp_path = tempfile.mkstemp(prefix="up-", suffix=".part", dir=folder / "tmp")   # 0600, random name
+
+    fd, tmp_path = tempfile.mkstemp(
+        prefix="up-", suffix=".part", dir=folder / "tmp"
+    )
+
     try:
-        digest, size = hashlib.sha256(), 0
-        with os.fdopen(fd, "w+b") as fh:
+        size = 0
+        stored = secrets.token_hex(16) + ".pdf"
+
+        with os.fdopen(fd, "w+b") as fh, io.BytesIO() as buffer:
             while True:
                 chunk = file_storage.stream.read(CHUNK)
+
                 if not chunk:
                     break
+
                 size += len(chunk)
-                if size > limit:                       # counted while reading: never trust Content-Length
-                    raise UploadError(f"The file is larger than {limit // (1024 * 1024)} MB.")
-                digest.update(chunk)
-                fh.write(chunk)
+
+                if size > limit:
+                    raise UploadError(
+                        f"The file is larger than {limit // (1024 * 1024)} MB."
+                    )
+
+                buffer.write(chunk)
+
             if size == 0:
                 raise UploadError("The file is empty.")
-            _check_pdf(fh)                             # the same open file we wrote: no swap possible
+
+            _check_pdf(buffer)
+
+            purpose = f"pdf:{kind}:{owner_id}:{exam_id}:{stored}"
+
+            encrypted = encrypt_bytes(
+                buffer.getvalue(), purpose
+            ).encode("ascii")
+
+            digest = hashlib.sha256(encrypted)
+
+            fh.write(encrypted)
             fh.flush()
             os.fsync(fh.fileno())
-        stored = secrets.token_hex(16) + ".pdf"
+
         final = folder / stored
-        os.replace(tmp_path, final)                    # one atomic step into place
+        os.replace(tmp_path, final)
         os.chmod(final, 0o600)
     except BaseException:
         if os.path.exists(tmp_path):
@@ -114,7 +188,7 @@ def save_upload(file_storage, kind: str, owner_id: int, exam_id: int) -> int:
     old = query("SELECT id, stored_name FROM files WHERE owner_id = ? AND exam_id = ? AND kind = ?",
                 (owner_id, exam_id, kind), one=True)
     file_id = execute("INSERT INTO files (owner_id, exam_id, kind, original_name, stored_name, size_bytes, sha256) "
-                      "VALUES (?, ?, ?, ?, ?, ?, ?)", (owner_id, exam_id, kind, original, stored, size, digest.hexdigest()))
+            "VALUES (?, ?, ?, ?, ?, ?, ?)", (owner_id, exam_id, kind, original, stored, size, digest.hexdigest()))
     if old:
         _remove(old)
     log_event("file_uploaded", "info", f"{kind} file {file_id} for exam {exam_id}, {size} bytes")
@@ -149,12 +223,38 @@ def send(row):
     if path is None or not path.is_file():
         log_event("file_path_rejected", "critical", f"file {row['id']} has an unsafe stored name")
         return None
-    data = path.read_bytes()
-    if len(data) != row["size_bytes"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
-        log_event("file_integrity_failed", "critical", f"file {row['id']} changed on disk since upload")
+    limit = current_app.config["MAX_UPLOAD_BYTES"]
+    max_stored_size = 4 * ((limit + 28 + 2) // 3) + 5
+
+    try:
+        with path.open("rb") as fh:
+            encrypted = fh.read(max_stored_size + 1)
+
+        if len(encrypted) > max_stored_size:
+            raise DecryptionError("Stored file too large")
+
+        if hashlib.sha256(encrypted).hexdigest() != row["sha256"]:
+            raise DecryptionError("File hash mismatch")
+
+        purpose = (
+            f"pdf:{row['kind']}:{row['owner_id']}:"
+            f"{row['exam_id']}:{row['stored_name']}"
+        )
+
+        data = decrypt_bytes(encrypted.decode("ascii"), purpose)
+
+        if len(data) != row["size_bytes"]:
+            raise DecryptionError("File size mismatch")
+
+    except (DecryptionError, UnicodeError, OSError):
+        log_event(
+            "file_integrity_failed",
+            "critical",
+            f"file {row['id']} failed integrity verification"
+        )
         return None
     response = send_file(io.BytesIO(data), mimetype="application/pdf", as_attachment=True,
-                         download_name=row["original_name"], max_age=0)
+                    download_name=row["original_name"], max_age=0)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Content-Security-Policy"] = "sandbox; default-src 'none'"
     response.headers["Cache-Control"] = "no-store"

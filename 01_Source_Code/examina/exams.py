@@ -139,27 +139,61 @@ def _receipt_message(attempt, answers: dict[int, int], score: int) -> tuple[str,
 
 
 def finalize(attempt, exam) -> bool:
-    """Grade on the server and seal the attempt with a signed receipt. Runs once.
-    Returns True only for the call that actually sealed it."""
-    if attempt["submitted_at"]:
-        return False
-    key = {q["id"]: (q["correct"], q["marks"]) for q in questions(exam["id"], with_answers=True)}
-    answers = saved_answers(attempt["id"])
-    score = sum(marks for qid, (correct, marks) in key.items() if answers.get(qid) == correct)
-    submitted_at = min(utc_now(), window(exam)[1])
-    row = dict(attempt)
-    row["submitted_at"] = to_utc_text(submitted_at)
-    answers_hash, message = _receipt_message(row, answers, score)
-    code = "EXM-" + secrets.token_hex(4).upper()
+    """Grade and seal an attempt exactly once."""
     conn = get_db()
-    # "AND submitted_at IS NULL": if two requests race, only the first one seals the attempt.
-    cur = conn.execute(
-        "UPDATE attempts SET submitted_at = ?, score = ?, receipt_code = ?, receipt_hash = ?, receipt_sig = ? "
-        "WHERE id = ? AND submitted_at IS NULL",
-        (row["submitted_at"], score, code, answers_hash, crypto.sign(message, "receipt"), attempt["id"]),
-    )
-    conn.commit()
-    return cur.rowcount == 1
+
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+
+        attempt = query(
+            "SELECT * FROM attempts WHERE id = ?",
+            (attempt["id"],),
+            one=True
+        )
+
+        if attempt is None or attempt["submitted_at"]:
+            return False
+
+        key = {
+            q["id"]: (q["correct"], q["marks"])
+            for q in questions(exam["id"], with_answers=True)
+        }
+
+        answers = saved_answers(attempt["id"])
+
+        score = sum(
+            marks
+            for qid, (correct, marks) in key.items()
+            if answers.get(qid) == correct
+        )
+
+        submitted_at = min(utc_now(), window(exam)[1])
+
+        row = dict(attempt)
+        row["submitted_at"] = to_utc_text(submitted_at)
+
+        answers_hash, message = _receipt_message(
+            row, answers, score
+        )
+
+        code = "EXM-" + secrets.token_hex(4).upper()
+
+        cur = conn.execute(
+            "UPDATE attempts SET submitted_at = ?, "
+            "score = ?, receipt_code = ?, "
+            "receipt_hash = ?, receipt_sig = ? "
+            "WHERE id = ? AND submitted_at IS NULL",
+            (
+                row["submitted_at"],
+                score,
+                code,
+                answers_hash,
+                crypto.sign(message, "receipt"),
+                attempt["id"]
+            )
+        )
+
+        return cur.rowcount == 1
 
 
 def receipt_is_valid(attempt) -> bool:
@@ -183,3 +217,48 @@ def close_expired_attempts(exam) -> None:
         return
     for attempt in query("SELECT * FROM attempts WHERE exam_id = ? AND submitted_at IS NULL", (exam["id"],)):
         finalize(attempt, exam)
+
+def auto_submit_expired_attempts() -> int:
+    """Submit expired attempts without browser requests."""
+    from flask import current_app
+    from .security_log import log_event
+
+    rows = query(
+        "SELECT a.id AS attempt_id, e.* "
+        "FROM attempts a "
+        "JOIN exams e ON e.id = a.exam_id "
+        "WHERE a.submitted_at IS NULL "
+        "AND e.status = 'published' "
+        "AND datetime(e.starts_at, "
+        "'+' || e.duration_min || ' minutes') <= ?",
+        (to_utc_text(utc_now()),)
+    )
+
+    count = 0
+
+    for exam in rows:
+        try:
+            attempt = query(
+                "SELECT * FROM attempts WHERE id = ?",
+                (exam["attempt_id"],),
+                one=True
+            )
+
+            if attempt and finalize(attempt, exam):
+                count += 1
+
+                log_event(
+                    "attempt_auto_submitted",
+                    "info",
+                    f"attempt {attempt['id']}",
+                    user_id=attempt["student_id"]
+                )
+
+        except Exception:
+            get_db().rollback()
+            current_app.logger.exception(
+                "Automatic submission failed for attempt %s",
+                exam["attempt_id"]
+            )
+
+    return count

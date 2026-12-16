@@ -57,25 +57,47 @@ def _load_key(version: str, create: bool = False, kind: str = "data") -> bytes:
     return key
 
 
-def encrypt(plaintext: str, purpose: str) -> str:
+def encrypt_bytes(plaintext: bytes, purpose: str) -> str:
     version = current_app.config["DATA_KEY_VERSION"]
     key = _load_key(version, create=True)
-    nonce = os.urandom(NONCE_BYTES)  # fresh random nonce every time, never reused
-    ciphertext = AESGCM(key).encrypt(nonce, plaintext.encode("utf-8"), purpose.encode("utf-8"))
-    return f"{version}:" + base64.urlsafe_b64encode(nonce + ciphertext).decode("ascii")
+    nonce = os.urandom(NONCE_BYTES)
+
+    ciphertext = AESGCM(key).encrypt(
+        nonce, plaintext, purpose.encode("utf-8")
+    )
+
+    return f"{version}:" + base64.urlsafe_b64encode(
+        nonce + ciphertext
+    ).decode("ascii")
 
 
-def decrypt(token: str, purpose: str) -> str:
+def decrypt_bytes(token: str, purpose: str) -> bytes:
     try:
         version, payload = token.split(":", 1)
         raw = base64.urlsafe_b64decode(payload.encode("ascii"))
         key = _load_key(version)
-        nonce, ciphertext = raw[:NONCE_BYTES], raw[NONCE_BYTES:]
-        return AESGCM(key).decrypt(nonce, ciphertext, purpose.encode("utf-8")).decode("utf-8")
+
+        nonce = raw[:NONCE_BYTES]
+        ciphertext = raw[NONCE_BYTES:]
+
+        return AESGCM(key).decrypt(
+            nonce, ciphertext, purpose.encode("utf-8")
+        )
+
     except DecryptionError:
         raise
-    except Exception as exc:  # InvalidTag, bad base64, bad format: all mean "do not trust it"
-        raise DecryptionError("value could not be decrypted") from exc
+    except Exception as exc:
+        raise DecryptionError(
+            "value could not be decrypted"
+        ) from exc
+
+
+def encrypt(plaintext: str, purpose: str) -> str:
+    return encrypt_bytes(plaintext.encode("utf-8"), purpose)
+
+
+def decrypt(token: str, purpose: str) -> str:
+    return decrypt_bytes(token, purpose).decode("utf-8")
 
 
 # ---------------------------------------------------------------- signatures (HMAC-SHA256)

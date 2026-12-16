@@ -115,3 +115,23 @@ def test_TL5_04_every_real_finding_is_fixed_or_triaged():
         else:
             assert r["classification"] == "FP" and len(r["fix"]) > 20, r["id"]
         assert r["cwe"].startswith("CWE-"), r["id"]
+
+@pytest.mark.parametrize("record_id, valid", [
+    (-1, False),
+    (0, False),
+    (1, True),
+    (2147483647, True),
+    (2147483648, False),
+])
+def test_TL4_06_record_id_bounds(app, record_id, valid):
+    from werkzeug.exceptions import NotFound
+
+    adapter = app.url_map.bind("localhost")
+    path = f"/exams/{record_id}"
+
+    if valid:
+        _, values = adapter.match(path)
+        assert values["exam_id"] == record_id
+    else:
+        with pytest.raises(NotFound):
+            adapter.match(path)

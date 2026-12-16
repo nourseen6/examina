@@ -8,6 +8,8 @@
 import os
 import sys
 from pathlib import Path
+from threading import Event, Thread
+from examina import exams
 
 from werkzeug.serving import WSGIRequestHandler
 
@@ -27,8 +29,26 @@ class QuietRequestHandler(WSGIRequestHandler):
     def version_string(self) -> str:
         return "eXamina"
 
+def submission_worker(app, stop_event):
+    """Check for expired exams every five seconds."""
+
+    while not stop_event.is_set():
+        try:
+            with app.app_context():
+                exams.auto_submit_expired_attempts()
+
+        except Exception:
+            app.logger.exception(
+                "Automatic submission worker failed"
+            )
+
+        stop_event.wait(5)
+
+
+
 
 def main() -> None:
+
     lab = "--lab" in sys.argv
     app = create_app(lab=lab)
     reset = "--reset" in sys.argv
@@ -47,8 +67,33 @@ def main() -> None:
 
     cert, key = ensure_local_cert(app.config["CERT_DIR"])
     print(f"eXamina running on https://localhost:{PORT}")
-    app.run(host=HOST, port=PORT, ssl_context=(cert, key), debug=False, use_reloader=False,
-            request_handler=QuietRequestHandler)
+    
+    stop_event = Event()
+
+    worker = Thread(
+        target=submission_worker,
+        args=(app, stop_event),
+        daemon=True,
+        name="exam-submission-worker"
+    )
+
+    worker.start()
+
+    print("Automatic submission worker started.")
+
+    try:
+        app.run(
+            host=HOST,
+            port=PORT,
+            ssl_context=(cert, key),
+            debug=False,
+            use_reloader=False,
+            request_handler=QuietRequestHandler
+        )
+
+    finally:
+        stop_event.set()
+        worker.join(timeout=6)    
 
 
 if __name__ == "__main__":

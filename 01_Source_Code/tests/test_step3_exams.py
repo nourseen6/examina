@@ -272,11 +272,135 @@ def test_TL9_03_autosave_api_is_rate_limited(client, db):
 
 
 def test_TL9_04_admin_can_disable_an_account_and_it_is_signed_out(app, client, db):
+    from conftest import TEST_PASSWORD
+
     other = app.test_client()
     login(other, STUDENT)
+
     assert get(other, "/student").status_code == 200
+
     enroll_and_sign_in_staff(app, client, ADMIN)
-    sara = db.execute("SELECT id FROM users WHERE email = ?", (STUDENT,)).fetchone()["id"]
-    assert post(client, f"/admin/users/{sara}/active").status_code == 302
-    assert get(other, "/student").status_code == 302                # session ended on the server
-    assert login(other, STUDENT).status_code == 401                 # disabled: cannot sign in
+
+    sara = db.execute(
+        "SELECT id FROM users WHERE email = ?",
+        (STUDENT,)
+    ).fetchone()["id"]
+
+    assert post(
+        client,
+        f"/admin/users/{sara}/active",
+        {"reauth_password": TEST_PASSWORD}
+    ).status_code == 302
+
+    assert get(other, "/student").status_code == 302
+    assert login(other, STUDENT).status_code == 401
+
+
+@pytest.mark.parametrize("role", ["admin", "instructor"])
+@pytest.mark.parametrize("credential", ["missing", "wrong", "correct"])
+def test_AZ11_staff_reauthentication(
+    app, client, db, role, credential
+):
+    from conftest import TEST_PASSWORD
+
+    if role == "admin":
+        enroll_and_sign_in_staff(app, client, ADMIN)
+
+        sara = db.execute(
+            "SELECT id FROM users WHERE email = ?",
+            (STUDENT,)
+        ).fetchone()["id"]
+
+        path = f"/admin/users/{sara}/active"
+
+    else:
+        enroll_and_sign_in_staff(app, client, INSTRUCTOR)
+
+        eid = exam_id(db, "Final exam")
+
+        past = exams.to_utc_text(
+            exams.utc_now() - timedelta(hours=3)
+        )
+
+        db.execute(
+            "UPDATE exams SET starts_at = ? WHERE id = ?",
+            (past, eid)
+        )
+        db.commit()
+
+        path = f"/instructor/exams/{eid}/release"
+
+    data = {}
+
+    if credential == "wrong":
+        data["reauth_password"] = "Wrong-password-123"
+
+    elif credential == "correct":
+        data["reauth_password"] = TEST_PASSWORD
+
+    response = post(client, path, data)
+    allowed = credential == "correct"
+
+    assert response.status_code == (302 if allowed else 403)
+
+    if role == "admin":
+        row = db.execute(
+            "SELECT is_active FROM users WHERE id = ?",
+            (sara,)
+        ).fetchone()
+
+        assert row["is_active"] == (0 if allowed else 1)
+
+    else:
+        row = db.execute(
+            "SELECT status FROM exams WHERE id = ?",
+            (eid,)
+        ).fetchone()
+
+        assert row["status"] == (
+            "results_out" if allowed else "published"
+        )
+
+    assert events(
+        db,
+        "reauth_success" if allowed else "reauth_failed"
+    )
+
+
+def test_AZ11_reauthentication_lockout(app, client, db):
+    from conftest import TEST_PASSWORD
+
+    enroll_and_sign_in_staff(app, client, ADMIN)
+
+    sara = db.execute(
+        "SELECT id FROM users WHERE email = ?",
+        (STUDENT,)
+    ).fetchone()["id"]
+
+    path = f"/admin/users/{sara}/active"
+
+    for attempt in range(5):
+        response = post(
+            client,
+            path,
+            {"reauth_password": "Wrong-password-123"}
+        )
+
+        assert response.status_code == (
+            429 if attempt == 4 else 403
+        )
+
+    response = post(
+        client,
+        path,
+        {"reauth_password": TEST_PASSWORD}
+    )
+
+    assert response.status_code == 429
+
+    assert db.execute(
+        "SELECT is_active FROM users WHERE id = ?",
+        (sara,)
+    ).fetchone()["is_active"] == 1
+
+

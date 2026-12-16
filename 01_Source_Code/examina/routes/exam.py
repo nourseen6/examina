@@ -159,11 +159,39 @@ def api_save_answer(exam_id):
         log_event("idor_blocked", "warning", f"answer for question {question_id} outside exam {exam_id}")
         return _api_error(404, "That question is not part of this exam.")
     conn = get_db()
-    conn.execute("INSERT INTO answers (attempt_id, question_id, chosen_option, saved_at) VALUES (?, ?, ?, ?) "
-                 "ON CONFLICT(attempt_id, question_id) DO UPDATE SET chosen_option = excluded.chosen_option, "
-                 "saved_at = excluded.saved_at",
-                 (attempt["id"], question_id, option, exams.to_utc_text(exams.utc_now())))
-    conn.commit()
+
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+
+        latest = exams.attempt_for_student(
+            exam_id, g.user_id
+        )
+
+        if (
+            latest is None
+            or latest["submitted_at"]
+            or exams.phase(exam) != "open"
+        ):
+            return _api_error(
+                409,
+                "This attempt is closed."
+            )
+
+        conn.execute(
+            "INSERT INTO answers "
+            "(attempt_id, question_id, chosen_option, saved_at) "
+            "VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(attempt_id, question_id) "
+            "DO UPDATE SET "
+            "chosen_option = excluded.chosen_option, "
+            "saved_at = excluded.saved_at",
+            (
+                latest["id"],
+                question_id,
+                option,
+                exams.to_utc_text(exams.utc_now())
+            )
+        )
     return jsonify(ok=True, saved=len(exams.saved_answers(attempt["id"])), seconds_left=exams.seconds_left(exam))
 
 

@@ -17,6 +17,7 @@ class BoundedIntConverter(IntegerConverter):
     (finding R2, found by the fuzzer). Out-of-range IDs are now a plain 404."""
 
     def __init__(self, url_map, *args, **kwargs):
+        kwargs.setdefault("min", 1)
         kwargs.setdefault("max", 2**31 - 1)
         super().__init__(url_map, *args, **kwargs)
 
@@ -24,7 +25,6 @@ from . import auth, db, errors, exams, web_security
 from .config import build_config
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-
 
 def create_app(testing: bool = False, instance_path: Path | None = None, lab: bool = False) -> Flask:
     instance_path = Path(instance_path or PROJECT_ROOT / "instance")

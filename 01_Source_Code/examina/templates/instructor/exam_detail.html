@@ -22,8 +22,27 @@
       <form method="post" action="{{ url_for('instructor.publish', exam_id=exam.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary btn-sm btn-square" type="submit" {{ 'disabled' if not questions }}>Publish to students</button></form>
       <form method="post" action="{{ url_for('instructor.delete_exam', exam_id=exam.id) }}" data-confirm="Delete this draft exam and its questions?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-sm btn-square" type="submit">Delete draft</button></form>
     {% elif exam.status == 'published' and phase == 'closed' %}
-      <form method="post" action="{{ url_for('instructor.release_results', exam_id=exam.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary btn-sm btn-square" type="submit">Release results</button></form>
-    {% endif %}
+<form method="post"
+      action="{{ url_for('instructor.release_results', exam_id=exam.id) }}">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <input class="input"
+           type="password"
+           name="reauth_password"
+           placeholder="Confirm password"
+           autocomplete="current-password"
+           aria-label="Confirm password"
+           required>
+
+    <button class="btn btn-primary btn-sm btn-square"
+            type="submit">
+        Release results
+    </button>
+
+</form>    {% endif %}
     {% if exam.status != 'draft' %}<a class="btn btn-ghost btn-sm btn-square" href="{{ url_for('instructor.results', exam_id=exam.id) }}"><svg class="ico ico-16"><use href="#i-chart"/></svg> Attempts and receipts</a>{% endif %}
   </div>
   {% if exam.status != 'draft' %}<p class="faint fs-13 mt-10">Published exams are locked: questions cannot be changed once students can see the exam.</p>{% endif %}
